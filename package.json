@@ -7,7 +7,12 @@
     "test": "vitest run",
     "sentinel:reproduce": "tsx src/sentinel/cli.ts",
     "sentinel:investigate": "tsx src/sentinel/investigate-cli.ts",
-    "sentinel:jira-demo": "tsx src/sentinel/jira/demo-get-issue.ts"
+    "sentinel:jira-demo": "tsx src/sentinel/jira/demo-get-issue.ts",
+    "sentinel:propose": "tsx src/sentinel/propose-cli.ts",
+    "sentinel:approve-remediation": "tsx src/sentinel/approve-remediation-cli.ts",
+    "sentinel:remediate": "tsx src/sentinel/remediate-cli.ts",
+    "sentinel:approve-apply": "tsx src/sentinel/approve-apply-cli.ts",
+    "sentinel:apply": "tsx src/sentinel/apply-cli.ts"
   },
   "keywords": [],
   "author": "",
