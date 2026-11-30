@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { describe, expect, it } from "vitest";
 import { PAY_1042 } from "../sentinel/jira/fixture.js";
-import { getIssue, JiraLookupError } from "../sentinel/jira/lookup.js";
+import { getIssue, JiraLookupError, listOpenIssues } from "../sentinel/jira/lookup.js";
 import {
   INVESTIGATION_JIRA_ISSUE_KEY,
   JIRA_MCP_SERVER_NAME,
@@ -32,10 +32,20 @@ describe("simulated Jira lookup", () => {
     expect(() => getIssue("not-a-key")).toThrow(JiraLookupError);
     expect(() => getIssue("PAY-9999")).toThrow(/Unknown Jira issue/);
   });
+
+  it("lists the open queue with the critical incident first", () => {
+    const issues = listOpenIssues();
+    expect(issues.map((issue) => issue.key)).toEqual(["PAY-1042", "ORD-886", "CAT-317"]);
+    expect(issues[0]).toMatchObject({
+      key: "PAY-1042",
+      priority: "Critical",
+      status: "In Progress",
+    });
+  });
 });
 
 describe("Jira MCP configuration", () => {
-  it("exposes only the local stdio get_issue server", () => {
+  it("exposes only the local read-only Jira server", () => {
     const servers = investigationMcpServers(repoRoot);
     const config = servers[JIRA_MCP_SERVER_NAME];
     expect(Object.keys(servers)).toEqual([JIRA_MCP_SERVER_NAME]);
@@ -52,7 +62,7 @@ describe("Jira MCP configuration", () => {
     expect(JIRA_MCP_TOOL_NAME).toBe("get_issue");
   });
 
-  it("registers get_issue as the only tool on the MCP server", () => {
+  it("registers the read-only Jira MCP server", () => {
     const server = createJiraMcpServer();
     // The high-level McpServer stores tools privately; exercise lookup instead of
     // connecting a transport in this unit test, and prove the server factory works.
@@ -77,7 +87,20 @@ describe("Jira MCP stdio get_issue", () => {
     try {
       await client.connect(transport);
       const listed = await client.listTools();
-      expect(listed.tools.map((tool) => tool.name)).toEqual(["get_issue"]);
+      expect(listed.tools.map((tool) => tool.name)).toEqual([
+        "list_open_issues",
+        "get_issue",
+      ]);
+      const queue = await client.callTool({
+        name: "list_open_issues",
+        arguments: {},
+      });
+      expect(queue.isError).toBeFalsy();
+      const queueText = (queue.content as { type: string; text?: string }[])
+        .map((block) => block.text ?? "")
+        .join("");
+      expect((JSON.parse(queueText) as { key: string }[])[0]?.key).toBe("PAY-1042");
+
       const result = await client.callTool({
         name: "get_issue",
         arguments: { issueKey: "PAY-1042" },

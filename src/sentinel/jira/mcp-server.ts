@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { getIssue, JiraLookupError } from "./lookup.js";
+import { getIssue, JiraLookupError, listOpenIssues } from "./lookup.js";
 
 /**
  * Local stdio MCP server for simulated Nirbhaya Jira. Exposes get_issue only.
@@ -14,6 +14,30 @@ export function createJiraMcpServer(): McpServer {
     name: "nirbhaya-jira",
     version: "1.0.0",
   });
+
+  server.registerTool(
+    "list_open_issues",
+    {
+      title: "List open Jira issues",
+      description:
+        "List simulated open Nirbhaya Jira issues in priority order. Read-only. " +
+        "Use this to triage the current engineering queue before selecting an issue.",
+      inputSchema: {},
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async () => {
+      const issues = listOpenIssues();
+      return {
+        content: [{ type: "text", text: JSON.stringify(issues, null, 2) }],
+        structuredContent: { issues },
+      };
+    },
+  );
 
   server.registerTool(
     "get_issue",

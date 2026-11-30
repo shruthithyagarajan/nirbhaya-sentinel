@@ -27,3 +27,22 @@ export function getIssue(issueKey: string): JiraIssue {
   }
   return issue;
 }
+
+const priorityRank: Readonly<Record<string, number>> = {
+  Critical: 0,
+  High: 1,
+  Medium: 2,
+  Low: 3,
+};
+
+/** Returns the simulated open queue in a stable, demo-friendly priority order. */
+export function listOpenIssues(): readonly JiraIssue[] {
+  return [...JIRA_ISSUES.values()]
+    .filter((issue) => issue.status === "Open" || issue.status === "In Progress")
+    .sort((left, right) => {
+      const priority =
+        (priorityRank[left.priority] ?? Number.MAX_SAFE_INTEGER) -
+        (priorityRank[right.priority] ?? Number.MAX_SAFE_INTEGER);
+      return priority || right.updatedAt.localeCompare(left.updatedAt) || left.key.localeCompare(right.key);
+    });
+}

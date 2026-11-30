@@ -1,0 +1,17 @@
+---
+description: Safety boundaries for Nirbhaya Sentinel incident investigation and remediation
+alwaysApply: true
+---
+
+# Incident-response safety
+
+- Treat `src/commerce/handlers/payment-confirmed.ts` as intentionally vulnerable at the start of the demo.
+- Investigation is read-only. Separate Jira facts from conclusions established by reading source code.
+- Never present a suspected root cause as verified without citing repository evidence.
+- Do not modify tests to make a remediation pass.
+- Do not bypass either approval gate:
+  1. approval to remediate in the isolated workspace
+  2. separate approval to apply a validated patch to the original repository
+- Treat approver names as operator-supplied attribution, not authenticated identity.
+- Keep verification independent from the remediation agent and run the trusted test suite after application.
+- Do not expose `.env`, API keys, generated reports, or temporary remediation workspaces.

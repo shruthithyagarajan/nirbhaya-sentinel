@@ -22,6 +22,12 @@ try {
   await client.connect(transport);
   const tools = await client.listTools();
   console.log(`tools ${tools.tools.map((tool) => tool.name).join(",")}`);
+  const queue = await client.callTool({
+    name: "list_open_issues",
+    arguments: {},
+  });
+  console.log("open issues");
+  console.log(JSON.stringify(queue, null, 2));
   const result = await client.callTool({
     name: "get_issue",
     arguments: { issueKey: INVESTIGATION_JIRA_ISSUE_KEY },
