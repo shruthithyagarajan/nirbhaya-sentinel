@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "sentinel:reproduce": "tsx src/sentinel/cli.ts",
+    "sentinel:investigate": "tsx src/sentinel/investigate-cli.ts",
+    "sentinel:jira-demo": "tsx src/sentinel/jira/demo-get-issue.ts"
   },
   "keywords": [],
   "author": "",
@@ -12,7 +15,9 @@
   "type": "module",
   "dependencies": {
     "@cursor/sdk": "^1.5.2",
-    "dotenv": "^18.0.10"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

@@ -1,0 +1,73 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import { getIssue, JiraLookupError } from "./lookup.js";
+
+/**
+ * Local stdio MCP server for simulated Nirbhaya Jira. Exposes get_issue only.
+ * Logs go to stderr so stdout stays the protocol channel.
+ */
+export function createJiraMcpServer(): McpServer {
+  const server = new McpServer({
+    name: "nirbhaya-jira",
+    version: "1.0.0",
+  });
+
+  server.registerTool(
+    "get_issue",
+    {
+      title: "Get Jira issue",
+      description:
+        "Retrieve a simulated Nirbhaya Jira issue by key. Read-only. " +
+        "Does not create, update, delete, transition, or comment on issues.",
+      inputSchema: {
+        issueKey: z
+          .string()
+          .describe("Jira issue key, for example PAY-1042"),
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async ({ issueKey }) => {
+      try {
+        const issue = getIssue(issueKey);
+        return {
+          content: [{ type: "text", text: JSON.stringify(issue, null, 2) }],
+          structuredContent: { ...issue },
+        };
+      } catch (error) {
+        const message =
+          error instanceof JiraLookupError
+            ? error.message
+            : "Jira lookup failed.";
+        return {
+          content: [{ type: "text", text: message }],
+          isError: true,
+        };
+      }
+    },
+  );
+
+  return server;
+}
+
+async function main(): Promise<void> {
+  const server = createJiraMcpServer();
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+  console.error("nirbhaya-jira MCP server running on stdio");
+}
+
+const entry = process.argv[1];
+if (entry !== undefined && path.resolve(entry) === fileURLToPath(import.meta.url)) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : "MCP server failed.");
+    process.exitCode = 1;
+  });
+}
