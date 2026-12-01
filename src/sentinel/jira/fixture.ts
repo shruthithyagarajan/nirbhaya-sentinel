@@ -16,27 +16,28 @@ export interface JiraIssue {
 export const INTERVIEW_INCIDENT: JiraIssue = {
   key: "KAN-2",
   project: "KAN",
-  title:
-    "Duplicate inventory reservations following payment confirmation retries — interview occurrence",
+  title: "Paid orders reserve inventory twice after provider retry — interview occurrence",
   status: "To Do",
   priority: "Highest",
   assignee: "Unassigned",
-  updatedAt: "2026-12-02T05:18:07.098+08:00",
-  labels: ["fictional-data", "interview-occurrence", "inventory", "nirbhaya-demo", "payments", "production-incident"],
+  updatedAt: "2026-12-02T05:26:10.807+08:00",
+  labels: ["fictional-data", "interview-occurrence", "inventory", "multi-brand", "nirbhaya-demo", "payments", "production-incident", "shared-commerce"],
   description:
-    "Customers are experiencing order-processing inconsistencies across Nirbhaya Studio, " +
-    "Nirbhaya Adorn, and Nirbhaya Atelier. Payment confirmations appear to be processed " +
-    "more than once following provider retries, resulting in unexpected inventory reservations.",
+    "Paid one-unit orders for Studio apparel, Adorn jewelry, and Atelier handbags produce " +
+    "unexpected additional inventory reservations after payment-provider retries.",
   initialObservations: [
-    "Payment provider reports successful payment.",
-    "Some orders show multiple inventory reservations.",
-    "The issue appears across all three brands.",
-    "Root cause has not yet been established.",
+    "The provider reports one stable payment event and payment ID per order.",
+    "The confirmations can arrive through multiple delivery attempts.",
+    "Available-to-sell stock is understated and reserved stock is overstated.",
+    "The symptom appears across all three brands on shared commerce services.",
+    "Root cause has not been established.",
   ],
   acceptanceCriteria: [
-    "Identify the source of duplicate processing.",
-    "Recommend a remediation.",
-    "Verify that repeated payment events cannot reserve inventory twice.",
+    "Establish the root cause from repository evidence, not ticket assumptions.",
+    "Recommend the smallest safe remediation.",
+    "Preserve same-delivery replay and conflicting-payment behavior.",
+    "Verify one reservation per stable payment event across all three brands.",
+    "Record independent test, CI, and Bugbot review evidence.",
   ],
 };
 
@@ -44,23 +45,27 @@ export const INTERVIEW_INCIDENT: JiraIssue = {
 export const REHEARSAL_INCIDENT: JiraIssue = {
   key: "KAN-1",
   project: "KAN",
-  title: "Inventory over-reserved after successful payment retry — rehearsal occurrence",
+  title: "Duplicate stock reservations after payment retry across three brands — rehearsal occurrence",
   status: "To Do",
   priority: "Highest",
   assignee: "Unassigned",
-  updatedAt: "2026-12-02T05:17:57.693+08:00",
-  labels: ["fictional-data", "inventory", "nirbhaya-demo", "payments", "production-incident", "rehearsal-occurrence"],
+  updatedAt: "2026-12-02T05:26:10.859+08:00",
+  labels: ["fictional-data", "inventory", "multi-brand", "nirbhaya-demo", "payments", "production-incident", "rehearsal-occurrence", "shared-commerce"],
   description:
-    "A prior provider retry for a completed payment was followed by duplicate inventory " +
-    "reservations. This occurrence was investigated during the engineering rehearsal.",
+    "Paid one-unit orders for a Studio apparel item, an Adorn jewelry item, and an Atelier " +
+    "handbag each show two inventory reservations after a payment-provider retry.",
   initialObservations: [
-    "The payment provider reported one stable event with multiple delivery attempts.",
-    "The order showed more than one reservation after the retry.",
-    "No root cause was included in the incident report.",
+    "The provider reports one stable payment event and payment ID per order.",
+    "Each event arrived through more than one delivery attempt.",
+    "Available-to-sell stock is understated and reserved stock is overstated.",
+    "The symptom crosses all three storefronts on the shared commerce platform.",
+    "Root cause has not been established.",
   ],
   acceptanceCriteria: [
-    "Identify the source of duplicate processing.",
-    "Verify the remediation against payment redelivery.",
+    "Establish the root cause from repository evidence, not ticket assumptions.",
+    "Recommend the smallest safe remediation.",
+    "Preserve same-delivery replay and conflicting-payment behavior.",
+    "Verify one reservation per stable payment event across all three brands.",
     "Record independent test and review evidence.",
   ],
 };
@@ -68,126 +73,138 @@ export const REHEARSAL_INCIDENT: JiraIssue = {
 export const FULFILLMENT_DELAY: JiraIssue = {
   key: "KAN-6",
   project: "KAN",
-  title: "UAE fulfillment status delayed after carrier handoff",
+  title: "Atelier leather-goods shipment status delayed after UAE carrier handoff",
   status: "To Do",
   priority: "Medium",
   assignee: "Unassigned",
-  updatedAt: "2026-12-02T05:18:21.515+08:00",
-  labels: ["fictional-data", "fulfillment", "nirbhaya-demo", "uae"],
+  updatedAt: "2026-12-02T05:26:11.214+08:00",
+  labels: ["atelier", "carrier", "fictional-data", "fulfillment", "handbags", "leather-goods", "nirbhaya-demo", "uae"],
   description:
-    "A subset of Atelier orders remain in dispatched status after the carrier accepts them.",
+    "Some Atelier handbag and leather-goods orders in the UAE remain dispatched after carrier acceptance.",
   initialObservations: [
-    "The carrier webhook is arriving later than its normal service-level objective.",
-    "No inventory or payment inconsistency has been observed.",
+    "Warehouse handoff and carrier acceptance are recorded.",
+    "Carrier status callbacks arrive later than the normal service-level objective.",
+    "Payment and inventory commitments remain consistent.",
   ],
   acceptanceCriteria: [
-    "Measure carrier webhook delay.",
-    "Confirm delayed orders eventually transition to in_transit.",
+    "Measure carrier-handoff-to-status-update latency.",
+    "Confirm delayed orders transition to in_transit exactly once.",
+    "Keep customer-facing delivery estimates accurate during callback delays.",
   ],
 };
 
 export const REFUND_WEBHOOK_DELAY: JiraIssue = {
   key: "KAN-4",
   project: "KAN",
-  title: "Refund webhook remains pending after gateway acknowledgement",
+  title: "UK refund remains pending in ERP after gateway acknowledgement",
   status: "To Do",
   priority: "High",
   assignee: "Unassigned",
-  updatedAt: "2026-12-02T05:18:21.192+08:00",
-  labels: ["fictional-data", "nirbhaya-demo", "payments", "refunds", "webhook"],
+  updatedAt: "2026-12-02T05:26:11.021+08:00",
+  labels: ["erp", "fictional-data", "finance", "nirbhaya-demo", "payments", "reconciliation", "refunds", "uk"],
   description:
-    "Some acknowledged refunds remain pending until the next reconciliation cycle.",
+    "Some UK refunds acknowledged by the payment gateway remain pending in ERP until finance reconciliation.",
   initialObservations: [
-    "Gateway refund IDs are present.",
-    "The issue does not alter inventory reservations.",
+    "Gateway refund IDs and successful acknowledgements are present.",
+    "Customer orders and inventory reservations are unchanged.",
+    "The delay is between payment processing and finance reporting.",
   ],
   acceptanceCriteria: [
-    "Measure acknowledgement-to-status latency.",
-    "Confirm reconciliation updates all affected refunds.",
+    "Measure gateway-acknowledgement-to-ERP-posting latency.",
+    "Confirm reconciliation updates all affected refunds exactly once.",
+    "Provide customer support with a reliable status source.",
   ],
 };
 
-export const CARRIER_WEBHOOK_TIMEOUT: JiraIssue = {
+export const CHECKOUT_ADDRESS_RETRY: JiraIssue = {
   key: "KAN-8",
   project: "KAN",
-  title: "Carrier webhook signature validation intermittently times out",
+  title: "India checkout address-validation retries delay order creation",
   status: "To Do",
   priority: "High",
   assignee: "Unassigned",
-  updatedAt: "2026-12-02T05:18:21.781+08:00",
-  labels: ["carrier", "fictional-data", "nirbhaya-demo", "reliability", "webhook"],
+  updatedAt: "2026-12-02T05:26:09.983+08:00",
+  labels: ["checkout", "commerce", "customer-experience", "fictional-data", "india", "nirbhaya-demo", "oms", "provider-retry"],
   description:
-    "A subset of carrier callbacks time out during signature validation and retry later.",
+    "Some India storefront checkouts pause before order creation when address validation retries.",
   initialObservations: [
-    "Retries eventually succeed.",
-    "No payment or inventory inconsistency has been observed.",
+    "The cart and customer profile remain available.",
+    "No payment capture occurs before the OMS order is created.",
+    "Retried validation eventually succeeds for most affected checkouts.",
   ],
   acceptanceCriteria: [
-    "Profile signature validation latency.",
-    "Keep validation fail-closed while reducing timeout retries.",
+    "Measure validation retry latency and abandonment impact.",
+    "Prevent duplicate OMS orders when a retry succeeds.",
+    "Preserve a consistent checkout status for customer support.",
   ],
 };
 
 export const CATALOG_IMAGE_DELAY: JiraIssue = {
   key: "KAN-5",
   project: "KAN",
-  title: "Studio product imagery intermittently missing in UK catalog",
+  title: "Studio seasonal apparel imagery missing from UK storefront variants",
   status: "To Do",
   priority: "Low",
   assignee: "Unassigned",
-  updatedAt: "2026-12-02T05:18:21.266+08:00",
-  labels: ["catalog", "fictional-data", "nirbhaya-demo", "uk"],
+  updatedAt: "2026-12-02T05:26:10.858+08:00",
+  labels: ["apparel", "catalog", "fictional-data", "merchandising", "nirbhaya-demo", "storefront", "studio", "uk"],
   description:
-    "Some UK catalog requests return products before all responsive image variants are available.",
+    "New Studio seasonal apparel can appear on the UK storefront before image variants finish publishing.",
   initialObservations: [
-    "The issue is limited to newly published Studio products.",
-    "Product details and checkout remain available.",
+    "Product details, price, and checkout remain available.",
+    "The issue is limited to newly published apparel styles.",
+    "Other markets receive the complete image set after publication finishes.",
   ],
   acceptanceCriteria: [
-    "Identify the image publication race.",
-    "Show a placeholder until all variants are available.",
+    "Identify the image-publication ordering gap.",
+    "Show a branded placeholder until required variants are available.",
+    "Verify publication behavior across desktop and mobile breakpoints.",
   ],
 };
 
-export const LOW_STOCK_ALERT_DELAY: JiraIssue = {
+export const ATELIER_AVAILABILITY_DELAY: JiraIssue = {
   key: "KAN-3",
   project: "KAN",
-  title: "Low-stock alert delayed for Atelier warehouse transfers",
+  title: "Atelier handbag availability update delayed after warehouse allocation",
   status: "To Do",
   priority: "Medium",
   assignee: "Unassigned",
-  updatedAt: "2026-12-02T05:18:21.035+08:00",
-  labels: ["alerts", "atelier", "fictional-data", "inventory", "nirbhaya-demo"],
+  updatedAt: "2026-12-02T05:26:09.860+08:00",
+  labels: ["atelier", "fictional-data", "fulfillment", "handbags", "inventory", "nirbhaya-demo", "oms", "uae"],
   description:
-    "Low-stock alerts for warehouse transfers can arrive after the replenishment window.",
+    "Available-to-sell stock for Atelier handbags updates late after OMS allocation for UAE orders.",
   initialObservations: [
-    "The inventory ledger remains internally consistent.",
-    "Only alert delivery is delayed.",
+    "Warehouse allocation succeeds and the order remains fulfillable.",
+    "The delay affects storefront availability, not reservation counts.",
+    "Payment state is consistent.",
   ],
   acceptanceCriteria: [
-    "Measure alert lag.",
-    "Verify transfer processing remains unchanged.",
+    "Measure allocation-to-availability latency.",
+    "Confirm the inventory ledger and fulfillment commitment remain consistent.",
+    "Restore availability updates within the agreed operating window.",
   ],
 };
 
 export const SEARCH_FACET_STALENESS: JiraIssue = {
   key: "KAN-7",
   project: "KAN",
-  title: "Adorn search facets briefly show stale collection counts",
+  title: "Adorn gemstone and material filters stale after India catalog publish",
   status: "To Do",
   priority: "Low",
   assignee: "Unassigned",
-  updatedAt: "2026-12-02T05:18:21.717+08:00",
-  labels: ["adorn", "catalog", "fictional-data", "nirbhaya-demo", "search"],
+  updatedAt: "2026-12-02T05:26:10.029+08:00",
+  labels: ["adorn", "catalog", "fictional-data", "india", "jewelry", "merchandising", "nirbhaya-demo", "search"],
   description:
-    "Collection counts can lag product publication for several minutes.",
+    "New Adorn jewelry appears in India before gemstone, metal, and material facets refresh.",
   initialObservations: [
-    "Checkout and product availability are unaffected.",
-    "Counts converge after the search index refresh.",
+    "Product pages contain the correct detailed attributes.",
+    "Checkout and stock availability are unaffected.",
+    "Search facets converge after the catalog index refresh.",
   ],
   acceptanceCriteria: [
-    "Confirm the indexing delay.",
-    "Document the expected convergence window.",
+    "Confirm the catalog-publication-to-indexing delay.",
+    "Preserve detailed jewelry attributes during indexing.",
+    "Document and monitor the expected facet-convergence window.",
   ],
 };
 
@@ -196,9 +213,9 @@ export const JIRA_ISSUES: ReadonlyMap<string, JiraIssue> = new Map(
     INTERVIEW_INCIDENT,
     REHEARSAL_INCIDENT,
     REFUND_WEBHOOK_DELAY,
-    CARRIER_WEBHOOK_TIMEOUT,
+    CHECKOUT_ADDRESS_RETRY,
     FULFILLMENT_DELAY,
-    LOW_STOCK_ALERT_DELAY,
+    ATELIER_AVAILABILITY_DELAY,
     CATALOG_IMAGE_DELAY,
     SEARCH_FACET_STALENESS,
   ].map((issue) => [issue.key, issue]),

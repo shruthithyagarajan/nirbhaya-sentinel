@@ -20,7 +20,7 @@ describe("simulated Jira lookup", () => {
   it("returns KAN-2 from the local fixture", () => {
     expect(getIssue("kan-2")).toEqual(INTERVIEW_INCIDENT);
     expect(getIssue(INVESTIGATION_JIRA_ISSUE_KEY).title).toContain(
-      "Duplicate inventory reservations",
+      "Paid orders reserve inventory twice",
     );
     expect(getIssue("KAN-2").project).toBe("KAN");
     expect(getIssue("KAN-2").status).toBe("To Do");
@@ -36,17 +36,17 @@ describe("simulated Jira lookup", () => {
   it("lists the open queue with the critical incident first", () => {
     const issues = listOpenIssues();
     expect(issues.map((issue) => issue.key)).toEqual([
-      "KAN-2",
       "KAN-1",
-      "KAN-8",
+      "KAN-2",
       "KAN-4",
+      "KAN-8",
       "KAN-6",
       "KAN-3",
-      "KAN-7",
       "KAN-5",
+      "KAN-7",
     ]);
     expect(issues[0]).toMatchObject({
-      key: "KAN-2",
+      key: "KAN-1",
       priority: "Highest",
       status: "To Do",
     });
@@ -108,7 +108,7 @@ describe("Jira MCP stdio get_issue", () => {
       const queueText = (queue.content as { type: string; text?: string }[])
         .map((block) => block.text ?? "")
         .join("");
-      expect((JSON.parse(queueText) as { key: string }[])[0]?.key).toBe("KAN-2");
+      expect((JSON.parse(queueText) as { key: string }[])[0]?.key).toBe("KAN-1");
 
       const result = await client.callTool({
         name: "get_issue",

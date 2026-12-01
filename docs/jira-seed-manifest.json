@@ -11,82 +11,82 @@
       "role": "rehearsal-incident",
       "liveKey": "KAN-1",
       "localFallbackKey": "KAN-1",
-      "summary": "Inventory over-reserved after successful payment retry",
+      "summary": "Duplicate stock reservations after payment retry across three brands — rehearsal occurrence",
       "issueType": "Bug",
       "priority": "Highest",
       "statusAfterSeeding": "To Do",
       "statusAfterRehearsal": "Done",
-      "labels": ["production-incident", "payments", "inventory", "rehearsal-occurrence"]
+      "labels": ["production-incident", "payments", "inventory", "shared-commerce", "multi-brand", "rehearsal-occurrence"]
     },
     {
       "role": "interview-incident",
       "liveKey": "KAN-2",
       "localFallbackKey": "KAN-2",
-      "summary": "Duplicate inventory reservations following payment confirmation retries",
+      "summary": "Paid orders reserve inventory twice after provider retry — interview occurrence",
       "issueType": "Bug",
       "priority": "Highest",
-      "statusAfterSeeding": "Open",
-      "labels": ["production-incident", "payments", "inventory", "interview-occurrence"]
+      "statusAfterSeeding": "To Do",
+      "labels": ["production-incident", "payments", "inventory", "shared-commerce", "multi-brand", "interview-occurrence"]
     },
     {
       "role": "decoy",
       "liveKey": "KAN-4",
       "localFallbackKey": "KAN-4",
-      "summary": "Refund webhook remains pending after gateway acknowledgement",
+      "summary": "UK refund remains pending in ERP after gateway acknowledgement",
       "issueType": "Bug",
       "priority": "High",
-      "statusAfterSeeding": "Open",
-      "labels": ["payments", "refunds", "webhook"]
+      "statusAfterSeeding": "To Do",
+      "labels": ["payments", "refunds", "finance", "erp", "uk", "reconciliation"]
     },
     {
       "role": "decoy",
       "liveKey": "KAN-8",
       "localFallbackKey": "KAN-8",
-      "summary": "Carrier webhook signature validation intermittently times out",
+      "summary": "India checkout address-validation retries delay order creation",
       "issueType": "Bug",
       "priority": "High",
-      "statusAfterSeeding": "Open",
-      "labels": ["webhook", "carrier", "reliability"]
+      "statusAfterSeeding": "To Do",
+      "labels": ["checkout", "commerce", "oms", "customer-experience", "india", "provider-retry"]
     },
     {
       "role": "decoy",
       "liveKey": "KAN-6",
       "localFallbackKey": "KAN-6",
-      "summary": "UAE fulfillment status delayed after carrier handoff",
+      "summary": "Atelier leather-goods shipment status delayed after UAE carrier handoff",
       "issueType": "Bug",
       "priority": "Medium",
-      "statusAfterSeeding": "Open",
-      "labels": ["fulfillment", "uae"]
+      "statusAfterSeeding": "To Do",
+      "labels": ["atelier", "handbags", "leather-goods", "fulfillment", "carrier", "uae"]
     },
     {
       "role": "decoy",
       "liveKey": "KAN-3",
       "localFallbackKey": "KAN-3",
-      "summary": "Low-stock alert delayed for Atelier warehouse transfers",
+      "summary": "Atelier handbag availability update delayed after warehouse allocation",
       "issueType": "Bug",
       "priority": "Medium",
-      "statusAfterSeeding": "Open",
-      "labels": ["inventory", "atelier", "alerts"]
+      "statusAfterSeeding": "To Do",
+      "labels": ["atelier", "handbags", "inventory", "fulfillment", "oms", "uae"]
     },
     {
       "role": "decoy",
       "liveKey": "KAN-5",
       "localFallbackKey": "KAN-5",
-      "summary": "Studio product imagery intermittently missing in UK catalog",
+      "summary": "Studio seasonal apparel imagery missing from UK storefront variants",
       "issueType": "Bug",
       "priority": "Low",
-      "statusAfterSeeding": "Open",
-      "labels": ["catalog", "uk"]
+      "statusAfterSeeding": "To Do",
+      "labels": ["studio", "apparel", "catalog", "merchandising", "storefront", "uk"]
     },
     {
       "role": "decoy",
       "liveKey": "KAN-7",
       "localFallbackKey": "KAN-7",
-      "summary": "Adorn search facets briefly show stale collection counts",
+      "summary": "Adorn gemstone and material filters stale after India catalog publish",
       "issueType": "Bug",
       "priority": "Low",
-      "statusAfterSeeding": "Open",
-      "labels": ["catalog", "adorn", "search"]
+      "statusAfterSeeding": "To Do",
+      "labels": ["adorn", "jewelry", "catalog", "search", "merchandising", "india"]
     }
   ]
 }
