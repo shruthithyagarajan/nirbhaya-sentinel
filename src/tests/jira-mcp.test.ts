@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { describe, expect, it } from "vitest";
-import { PAY_1042 } from "../sentinel/jira/fixture.js";
+import { INTERVIEW_INCIDENT } from "../sentinel/jira/fixture.js";
 import { getIssue, JiraLookupError, listOpenIssues } from "../sentinel/jira/lookup.js";
 import {
   INVESTIGATION_JIRA_ISSUE_KEY,
@@ -17,38 +17,38 @@ import { createJiraMcpServer } from "../sentinel/jira/mcp-server.js";
 const repoRoot = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
 describe("simulated Jira lookup", () => {
-  it("returns PAY-1042 from the local fixture", () => {
-    expect(getIssue("pay-1042")).toEqual(PAY_1042);
+  it("returns KAN-2 from the local fixture", () => {
+    expect(getIssue("kan-2")).toEqual(INTERVIEW_INCIDENT);
     expect(getIssue(INVESTIGATION_JIRA_ISSUE_KEY).title).toContain(
       "Duplicate inventory reservations",
     );
-    expect(getIssue("PAY-1042").project).toBe("NIRBHAYA");
-    expect(getIssue("PAY-1042").status).toBe("In Progress");
-    expect(getIssue("PAY-1042").priority).toBe("Critical");
-    expect(getIssue("PAY-1042").assignee).toBe("Payments Engineering");
+    expect(getIssue("KAN-2").project).toBe("KAN");
+    expect(getIssue("KAN-2").status).toBe("To Do");
+    expect(getIssue("KAN-2").priority).toBe("Highest");
+    expect(getIssue("KAN-2").assignee).toBe("Unassigned");
   });
 
   it("rejects invalid keys and unknown tickets", () => {
     expect(() => getIssue("not-a-key")).toThrow(JiraLookupError);
-    expect(() => getIssue("PAY-9999")).toThrow(/Unknown Jira issue/);
+    expect(() => getIssue("KAN-9999")).toThrow(/Unknown Jira issue/);
   });
 
   it("lists the open queue with the critical incident first", () => {
     const issues = listOpenIssues();
     expect(issues.map((issue) => issue.key)).toEqual([
-      "PAY-1042",
-      "PAY-1036",
-      "INT-552",
-      "ORD-886",
-      "INV-224",
-      "CAT-317",
-      "CAT-321",
+      "KAN-2",
+      "KAN-1",
+      "KAN-8",
+      "KAN-4",
+      "KAN-6",
+      "KAN-3",
+      "KAN-7",
+      "KAN-5",
     ]);
-    expect(issues.map((issue) => issue.key)).not.toContain("PAY-1038");
     expect(issues[0]).toMatchObject({
-      key: "PAY-1042",
-      priority: "Critical",
-      status: "In Progress",
+      key: "KAN-2",
+      priority: "Highest",
+      status: "To Do",
     });
   });
 });
@@ -76,12 +76,12 @@ describe("Jira MCP configuration", () => {
     // The high-level McpServer stores tools privately; exercise lookup instead of
     // connecting a transport in this unit test, and prove the server factory works.
     expect(server).toBeTruthy();
-    expect(getIssue("PAY-1042").key).toBe("PAY-1042");
+    expect(getIssue("KAN-2").key).toBe("KAN-2");
   });
 });
 
 describe("Jira MCP stdio get_issue", () => {
-  it("returns PAY-1042 through the local MCP server", async () => {
+  it("returns KAN-2 through the local MCP server", async () => {
     const config = jiraMcpServerConfig(repoRoot);
     if (!("command" in config)) {
       throw new Error("expected stdio config");
@@ -108,23 +108,23 @@ describe("Jira MCP stdio get_issue", () => {
       const queueText = (queue.content as { type: string; text?: string }[])
         .map((block) => block.text ?? "")
         .join("");
-      expect((JSON.parse(queueText) as { key: string }[])[0]?.key).toBe("PAY-1042");
+      expect((JSON.parse(queueText) as { key: string }[])[0]?.key).toBe("KAN-2");
 
       const result = await client.callTool({
         name: "get_issue",
-        arguments: { issueKey: "PAY-1042" },
+        arguments: { issueKey: "KAN-2" },
       });
       expect(result.isError).toBeFalsy();
       const text = (result.content as { type: string; text?: string }[])
         .map((block) => block.text ?? "")
         .join("");
       const issue = JSON.parse(text) as { key: string; title: string };
-      expect(issue.key).toBe("PAY-1042");
-      expect(issue.title).toBe(PAY_1042.title);
+      expect(issue.key).toBe("KAN-2");
+      expect(issue.title).toBe(INTERVIEW_INCIDENT.title);
 
       const missing = await client.callTool({
         name: "get_issue",
-        arguments: { issueKey: "PAY-9999" },
+        arguments: { issueKey: "KAN-9999" },
       });
       expect(missing.isError).toBe(true);
     } finally {

@@ -1,6 +1,6 @@
 ## Incident
 
-- Jira: PAY-1042
+- Jira: KAN-2
 - Sentinel incident:
 
 ## Root cause

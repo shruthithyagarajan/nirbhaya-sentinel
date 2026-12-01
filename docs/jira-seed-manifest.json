@@ -9,16 +9,19 @@
   "issues": [
     {
       "role": "rehearsal-incident",
-      "localFallbackKey": "PAY-1038",
+      "liveKey": "KAN-1",
+      "localFallbackKey": "KAN-1",
       "summary": "Inventory over-reserved after successful payment retry",
       "issueType": "Bug",
       "priority": "Highest",
-      "statusAfterSeeding": "Done",
+      "statusAfterSeeding": "To Do",
+      "statusAfterRehearsal": "Done",
       "labels": ["production-incident", "payments", "inventory", "rehearsal-occurrence"]
     },
     {
       "role": "interview-incident",
-      "localFallbackKey": "PAY-1042",
+      "liveKey": "KAN-2",
+      "localFallbackKey": "KAN-2",
       "summary": "Duplicate inventory reservations following payment confirmation retries",
       "issueType": "Bug",
       "priority": "Highest",
@@ -27,7 +30,8 @@
     },
     {
       "role": "decoy",
-      "localFallbackKey": "PAY-1036",
+      "liveKey": "KAN-4",
+      "localFallbackKey": "KAN-4",
       "summary": "Refund webhook remains pending after gateway acknowledgement",
       "issueType": "Bug",
       "priority": "High",
@@ -36,7 +40,8 @@
     },
     {
       "role": "decoy",
-      "localFallbackKey": "INT-552",
+      "liveKey": "KAN-8",
+      "localFallbackKey": "KAN-8",
       "summary": "Carrier webhook signature validation intermittently times out",
       "issueType": "Bug",
       "priority": "High",
@@ -45,7 +50,8 @@
     },
     {
       "role": "decoy",
-      "localFallbackKey": "ORD-886",
+      "liveKey": "KAN-6",
+      "localFallbackKey": "KAN-6",
       "summary": "UAE fulfillment status delayed after carrier handoff",
       "issueType": "Bug",
       "priority": "Medium",
@@ -54,7 +60,8 @@
     },
     {
       "role": "decoy",
-      "localFallbackKey": "INV-224",
+      "liveKey": "KAN-3",
+      "localFallbackKey": "KAN-3",
       "summary": "Low-stock alert delayed for Atelier warehouse transfers",
       "issueType": "Bug",
       "priority": "Medium",
@@ -63,7 +70,8 @@
     },
     {
       "role": "decoy",
-      "localFallbackKey": "CAT-317",
+      "liveKey": "KAN-5",
+      "localFallbackKey": "KAN-5",
       "summary": "Studio product imagery intermittently missing in UK catalog",
       "issueType": "Bug",
       "priority": "Low",
@@ -72,7 +80,8 @@
     },
     {
       "role": "decoy",
-      "localFallbackKey": "CAT-321",
+      "liveKey": "KAN-7",
+      "localFallbackKey": "KAN-7",
       "summary": "Adorn search facets briefly show stale collection counts",
       "issueType": "Bug",
       "priority": "Low",

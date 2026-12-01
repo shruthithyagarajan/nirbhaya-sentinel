@@ -2,8 +2,8 @@
 
 Fill these in before screen sharing:
 
-- Live Jira interview key: `________________`
-- Local fallback key: `PAY-1042`
+- Live Jira interview key: `KAN-2`
+- Local fallback key: `KAN-2`
 - Interview branch/worktree: `demo/interview`
 - Fallback PR URL: `________________`
 - Gate 1 attribution: `________________`
@@ -77,7 +77,7 @@ Expected post-apply result: typecheck and all trusted tests pass.
 ## Recovery choices
 
 - Live Jira unavailable: use `/triage-jira`, confirm it says
-  `Local deterministic fallback`, and use `PAY-1042`.
+  `Local deterministic fallback`, and use `KAN-2`.
 - SDK unavailable: use the pre-generated interview artifacts and label them as
   fallback evidence.
 - PR or Bugbot delayed: open the pre-created fallback PR.

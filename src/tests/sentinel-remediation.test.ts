@@ -51,7 +51,7 @@ import {
 import type { IncidentReport } from "../sentinel/report/incident-report.js";
 import type { InvestigationReport } from "../sentinel/report/investigation-report.js";
 import { hashRepositoryState, sha256 } from "../sentinel/report/hash.js";
-import { PAY_1042 } from "../sentinel/jira/fixture.js";
+import { INTERVIEW_INCIDENT } from "../sentinel/jira/fixture.js";
 
 const repoRoot = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const incidentId = "inc_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
@@ -113,7 +113,7 @@ function sampleInvestigation(): InvestigationReport {
     model: "composer-2.5",
     allowedTools: ["read", "grep", "glob", "ls", "mcp"],
     jira: {
-      issueKey: "PAY-1042",
+      issueKey: "KAN-2",
       mcpServer: "nirbhaya-jira",
       tool: "get_issue",
     },
@@ -121,16 +121,16 @@ function sampleInvestigation(): InvestigationReport {
     remediation: "not_performed",
     findings: {
       incidentId,
-      jiraIssueKey: "PAY-1042",
-      jiraTitle: PAY_1042.title,
+      jiraIssueKey: "KAN-2",
+      jiraTitle: INTERVIEW_INCIDENT.title,
       jiraContext: {
-        project: PAY_1042.project,
-        status: PAY_1042.status,
-        priority: PAY_1042.priority,
-        assignee: PAY_1042.assignee,
-        description: PAY_1042.description,
-        initialObservations: [...PAY_1042.initialObservations],
-        acceptanceCriteria: [...PAY_1042.acceptanceCriteria],
+        project: INTERVIEW_INCIDENT.project,
+        status: INTERVIEW_INCIDENT.status,
+        priority: INTERVIEW_INCIDENT.priority,
+        assignee: INTERVIEW_INCIDENT.assignee,
+        description: INTERVIEW_INCIDENT.description,
+        initialObservations: [...INTERVIEW_INCIDENT.initialObservations],
+        acceptanceCriteria: [...INTERVIEW_INCIDENT.acceptanceCriteria],
       },
       jiraFacts: ["Payment provider reports successful payment."],
       codeConclusions: ["Handler deduplicates on deliveryId."],

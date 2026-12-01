@@ -13,7 +13,7 @@ export function assertIssueKey(issueKey: string): string {
   const key = issueKey.trim().toUpperCase();
   if (!issueKeyPattern.test(key)) {
     throw new JiraLookupError(
-      `Invalid Jira issue key: ${issueKey}. Expected a key such as PAY-1042.`,
+      `Invalid Jira issue key: ${issueKey}. Expected a key such as KAN-2.`,
     );
   }
   return key;
@@ -29,6 +29,7 @@ export function getIssue(issueKey: string): JiraIssue {
 }
 
 const priorityRank: Readonly<Record<string, number>> = {
+  Highest: 0,
   Critical: 0,
   High: 1,
   Medium: 2,
@@ -38,7 +39,12 @@ const priorityRank: Readonly<Record<string, number>> = {
 /** Returns the simulated open queue in a stable, demo-friendly priority order. */
 export function listOpenIssues(): readonly JiraIssue[] {
   return [...JIRA_ISSUES.values()]
-    .filter((issue) => issue.status === "Open" || issue.status === "In Progress")
+    .filter(
+      (issue) =>
+        issue.status === "To Do" ||
+        issue.status === "Open" ||
+        issue.status === "In Progress",
+    )
     .sort((left, right) => {
       const priority =
         (priorityRank[left.priority] ?? Number.MAX_SAFE_INTEGER) -

@@ -13,15 +13,16 @@ export interface JiraIssue {
 }
 
 /** Interview occurrence. This remains open until the live demo. */
-export const PAY_1042: JiraIssue = {
-  key: "PAY-1042",
-  project: "NIRBHAYA",
-  title: "Duplicate inventory reservations following payment confirmation retries",
-  status: "In Progress",
-  priority: "Critical",
-  assignee: "Payments Engineering",
-  updatedAt: "2026-11-30T15:42:00.000Z",
-  labels: ["production-incident", "payments", "inventory"],
+export const INTERVIEW_INCIDENT: JiraIssue = {
+  key: "KAN-2",
+  project: "KAN",
+  title:
+    "Duplicate inventory reservations following payment confirmation retries — interview occurrence",
+  status: "To Do",
+  priority: "Highest",
+  assignee: "Unassigned",
+  updatedAt: "2026-12-02T05:18:07.098+08:00",
+  labels: ["fictional-data", "interview-occurrence", "inventory", "nirbhaya-demo", "payments", "production-incident"],
   description:
     "Customers are experiencing order-processing inconsistencies across Nirbhaya Studio, " +
     "Nirbhaya Adorn, and Nirbhaya Atelier. Payment confirmations appear to be processed " +
@@ -40,15 +41,15 @@ export const PAY_1042: JiraIssue = {
 };
 
 /** Rehearsal occurrence of the same symptom, retained as a completed record. */
-export const PAY_1038: JiraIssue = {
-  key: "PAY-1038",
-  project: "NIRBHAYA",
-  title: "Inventory over-reserved after successful payment retry",
-  status: "Done",
-  priority: "Critical",
-  assignee: "Payments Engineering",
-  updatedAt: "2026-12-01T18:20:00.000Z",
-  labels: ["production-incident", "payments", "inventory", "rehearsal-occurrence"],
+export const REHEARSAL_INCIDENT: JiraIssue = {
+  key: "KAN-1",
+  project: "KAN",
+  title: "Inventory over-reserved after successful payment retry — rehearsal occurrence",
+  status: "To Do",
+  priority: "Highest",
+  assignee: "Unassigned",
+  updatedAt: "2026-12-02T05:17:57.693+08:00",
+  labels: ["fictional-data", "inventory", "nirbhaya-demo", "payments", "production-incident", "rehearsal-occurrence"],
   description:
     "A prior provider retry for a completed payment was followed by duplicate inventory " +
     "reservations. This occurrence was investigated during the engineering rehearsal.",
@@ -64,15 +65,15 @@ export const PAY_1038: JiraIssue = {
   ],
 };
 
-export const ORD_886: JiraIssue = {
-  key: "ORD-886",
-  project: "NIRBHAYA",
+export const FULFILLMENT_DELAY: JiraIssue = {
+  key: "KAN-6",
+  project: "KAN",
   title: "UAE fulfillment status delayed after carrier handoff",
-  status: "Open",
+  status: "To Do",
   priority: "Medium",
-  assignee: "Fulfillment Platform",
-  updatedAt: "2026-11-30T13:15:00.000Z",
-  labels: ["fulfillment", "uae"],
+  assignee: "Unassigned",
+  updatedAt: "2026-12-02T05:18:21.515+08:00",
+  labels: ["fictional-data", "fulfillment", "nirbhaya-demo", "uae"],
   description:
     "A subset of Atelier orders remain in dispatched status after the carrier accepts them.",
   initialObservations: [
@@ -85,15 +86,15 @@ export const ORD_886: JiraIssue = {
   ],
 };
 
-export const PAY_1036: JiraIssue = {
-  key: "PAY-1036",
-  project: "NIRBHAYA",
+export const REFUND_WEBHOOK_DELAY: JiraIssue = {
+  key: "KAN-4",
+  project: "KAN",
   title: "Refund webhook remains pending after gateway acknowledgement",
-  status: "Open",
+  status: "To Do",
   priority: "High",
-  assignee: "Payments Engineering",
-  updatedAt: "2026-11-30T14:10:00.000Z",
-  labels: ["payments", "refunds", "webhook"],
+  assignee: "Unassigned",
+  updatedAt: "2026-12-02T05:18:21.192+08:00",
+  labels: ["fictional-data", "nirbhaya-demo", "payments", "refunds", "webhook"],
   description:
     "Some acknowledged refunds remain pending until the next reconciliation cycle.",
   initialObservations: [
@@ -106,15 +107,15 @@ export const PAY_1036: JiraIssue = {
   ],
 };
 
-export const INT_552: JiraIssue = {
-  key: "INT-552",
-  project: "NIRBHAYA",
+export const CARRIER_WEBHOOK_TIMEOUT: JiraIssue = {
+  key: "KAN-8",
+  project: "KAN",
   title: "Carrier webhook signature validation intermittently times out",
-  status: "Open",
+  status: "To Do",
   priority: "High",
-  assignee: "Platform Integrations",
-  updatedAt: "2026-11-30T12:45:00.000Z",
-  labels: ["webhook", "carrier", "reliability"],
+  assignee: "Unassigned",
+  updatedAt: "2026-12-02T05:18:21.781+08:00",
+  labels: ["carrier", "fictional-data", "nirbhaya-demo", "reliability", "webhook"],
   description:
     "A subset of carrier callbacks time out during signature validation and retry later.",
   initialObservations: [
@@ -127,15 +128,15 @@ export const INT_552: JiraIssue = {
   ],
 };
 
-export const CAT_317: JiraIssue = {
-  key: "CAT-317",
-  project: "NIRBHAYA",
+export const CATALOG_IMAGE_DELAY: JiraIssue = {
+  key: "KAN-5",
+  project: "KAN",
   title: "Studio product imagery intermittently missing in UK catalog",
-  status: "Open",
+  status: "To Do",
   priority: "Low",
-  assignee: "Catalog Experience",
-  updatedAt: "2026-11-29T18:05:00.000Z",
-  labels: ["catalog", "uk"],
+  assignee: "Unassigned",
+  updatedAt: "2026-12-02T05:18:21.266+08:00",
+  labels: ["catalog", "fictional-data", "nirbhaya-demo", "uk"],
   description:
     "Some UK catalog requests return products before all responsive image variants are available.",
   initialObservations: [
@@ -148,15 +149,15 @@ export const CAT_317: JiraIssue = {
   ],
 };
 
-export const INV_224: JiraIssue = {
-  key: "INV-224",
-  project: "NIRBHAYA",
+export const LOW_STOCK_ALERT_DELAY: JiraIssue = {
+  key: "KAN-3",
+  project: "KAN",
   title: "Low-stock alert delayed for Atelier warehouse transfers",
-  status: "Open",
+  status: "To Do",
   priority: "Medium",
-  assignee: "Inventory Platform",
-  updatedAt: "2026-11-29T16:30:00.000Z",
-  labels: ["inventory", "atelier", "alerts"],
+  assignee: "Unassigned",
+  updatedAt: "2026-12-02T05:18:21.035+08:00",
+  labels: ["alerts", "atelier", "fictional-data", "inventory", "nirbhaya-demo"],
   description:
     "Low-stock alerts for warehouse transfers can arrive after the replenishment window.",
   initialObservations: [
@@ -169,15 +170,15 @@ export const INV_224: JiraIssue = {
   ],
 };
 
-export const CAT_321: JiraIssue = {
-  key: "CAT-321",
-  project: "NIRBHAYA",
+export const SEARCH_FACET_STALENESS: JiraIssue = {
+  key: "KAN-7",
+  project: "KAN",
   title: "Adorn search facets briefly show stale collection counts",
-  status: "Open",
+  status: "To Do",
   priority: "Low",
-  assignee: "Catalog Experience",
-  updatedAt: "2026-11-29T15:05:00.000Z",
-  labels: ["catalog", "adorn", "search"],
+  assignee: "Unassigned",
+  updatedAt: "2026-12-02T05:18:21.717+08:00",
+  labels: ["adorn", "catalog", "fictional-data", "nirbhaya-demo", "search"],
   description:
     "Collection counts can lag product publication for several minutes.",
   initialObservations: [
@@ -192,15 +193,15 @@ export const CAT_321: JiraIssue = {
 
 export const JIRA_ISSUES: ReadonlyMap<string, JiraIssue> = new Map(
   [
-    PAY_1042,
-    PAY_1038,
-    PAY_1036,
-    INT_552,
-    ORD_886,
-    INV_224,
-    CAT_317,
-    CAT_321,
+    INTERVIEW_INCIDENT,
+    REHEARSAL_INCIDENT,
+    REFUND_WEBHOOK_DELAY,
+    CARRIER_WEBHOOK_TIMEOUT,
+    FULFILLMENT_DELAY,
+    LOW_STOCK_ALERT_DELAY,
+    CATALOG_IMAGE_DELAY,
+    SEARCH_FACET_STALENESS,
   ].map((issue) => [issue.key, issue]),
 );
 
-export const JIRA_ISSUE_KEY = PAY_1042.key;
+export const JIRA_ISSUE_KEY = INTERVIEW_INCIDENT.key;

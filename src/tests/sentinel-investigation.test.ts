@@ -15,7 +15,7 @@ import {
 } from "../sentinel/agent/investigate.js";
 import { investigationPrompt } from "../sentinel/agent/prompt.js";
 import { INVESTIGATION_TOOLS } from "../sentinel/agent/read-only.js";
-import { PAY_1042 } from "../sentinel/jira/fixture.js";
+import { INTERVIEW_INCIDENT } from "../sentinel/jira/fixture.js";
 import {
   INVESTIGATION_JIRA_ISSUE_KEY,
   JIRA_MCP_SERVER_NAME,
@@ -82,15 +82,15 @@ function findingJson(
   return JSON.stringify({
     incidentId: id,
     jiraIssueKey,
-    jiraTitle: PAY_1042.title,
+    jiraTitle: INTERVIEW_INCIDENT.title,
     jiraContext: {
-      project: PAY_1042.project,
-      status: PAY_1042.status,
-      priority: PAY_1042.priority,
-      assignee: PAY_1042.assignee,
-      description: PAY_1042.description,
-      initialObservations: PAY_1042.initialObservations,
-      acceptanceCriteria: PAY_1042.acceptanceCriteria,
+      project: INTERVIEW_INCIDENT.project,
+      status: INTERVIEW_INCIDENT.status,
+      priority: INTERVIEW_INCIDENT.priority,
+      assignee: INTERVIEW_INCIDENT.assignee,
+      description: INTERVIEW_INCIDENT.description,
+      initialObservations: INTERVIEW_INCIDENT.initialObservations,
+      acceptanceCriteria: INTERVIEW_INCIDENT.acceptanceCriteria,
     },
     jiraFacts: [
       "Payment provider reports successful payment.",
@@ -171,11 +171,11 @@ describe("investigation findings", () => {
     const finding = parseInvestigationFinding(`Notes\n\`\`\`json\n${findingJson()}\n\`\`\``, incidentId);
     expect(finding).toMatchObject({
       incidentId,
-      jiraIssueKey: "PAY-1042",
-      jiraTitle: PAY_1042.title,
+      jiraIssueKey: "KAN-2",
+      jiraTitle: INTERVIEW_INCIDENT.title,
       confidence: "high",
     });
-    expect(finding.jiraContext.status).toBe("In Progress");
+    expect(finding.jiraContext.status).toBe("To Do");
     expect(finding.jiraFacts[0]).toContain("Payment provider");
     expect(finding.codeConclusions[0]).toContain("deliveryId");
     expect(() => parseInvestigationFinding("no json here", incidentId)).toThrow(/JSON object/);
@@ -184,7 +184,7 @@ describe("investigation findings", () => {
   it("requires the Jira MCP ticket before naming a root cause", () => {
     const prompt = investigationPrompt(sampleIncident(), INVESTIGATION_JIRA_ISSUE_KEY);
     expect(prompt).toContain(incidentId);
-    expect(prompt).toContain("PAY-1042");
+    expect(prompt).toContain("KAN-2");
     expect(prompt).toContain("get_issue");
     expect(prompt).toContain(JIRA_MCP_SERVER_NAME);
     expect(prompt).toContain("jiraFacts");
@@ -198,7 +198,7 @@ describe("investigation findings", () => {
 describe("read-only investigation with Jira MCP", () => {
   it("binds each investigation to the explicitly selected Jira occurrence", async () => {
     const reportsDir = mkdtempSync(path.join(tmpdir(), "nirbhaya-issue-key-"));
-    const selectedIssue = "PAY-1038";
+    const selectedIssue = "KAN-1";
     const investigation = await investigateIncident({
       report: sampleIncident(),
       jiraIssueKey: selectedIssue,
@@ -267,11 +267,11 @@ describe("read-only investigation with Jira MCP", () => {
     ).toThrow(/MCP server/);
     expect(investigation.report.allowedTools).toEqual(["read", "grep", "glob", "ls", "mcp"]);
     expect(investigation.report.jira).toEqual({
-      issueKey: "PAY-1042",
+      issueKey: "KAN-2",
       mcpServer: JIRA_MCP_SERVER_NAME,
       tool: "get_issue",
     });
-    expect(investigation.report.findings.jiraIssueKey).toBe("PAY-1042");
+    expect(investigation.report.findings.jiraIssueKey).toBe("KAN-2");
   });
 
   it("persists Jira context beside the unchanged incident report", async () => {
@@ -303,8 +303,8 @@ describe("read-only investigation with Jira MCP", () => {
       `${incidentId}.investigation.json`,
       `${incidentId}.json`,
     ]);
-    expect(stored.jira.issueKey).toBe("PAY-1042");
-    expect(stored.findings.jiraTitle).toBe(PAY_1042.title);
+    expect(stored.jira.issueKey).toBe("KAN-2");
+    expect(stored.findings.jiraTitle).toBe(INTERVIEW_INCIDENT.title);
     expect(stored.findings.jiraFacts.length).toBeGreaterThan(0);
     expect(progress.some((line) => line.includes("get_issue"))).toBe(true);
   });
