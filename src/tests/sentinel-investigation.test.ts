@@ -23,12 +23,13 @@ import {
 } from "../sentinel/jira/mcp-config.js";
 import type { IncidentReport } from "../sentinel/report/incident-report.js";
 import { loadIncidentReport } from "../sentinel/report/load-incident.js";
+import { hashIncidentConclusion } from "../sentinel/remediation/proposal.js";
 
 const repoRoot = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const incidentId = "inc_976a400f-4b58-42eb-8753-2fde54a42f21";
 
 function sampleIncident(): IncidentReport {
-  return {
+  const report: IncidentReport = {
     incidentId,
     detectedAt: "2026-11-30T17:00:50.848Z",
     status: "detected",
@@ -67,16 +68,20 @@ function sampleIncident(): IncidentReport {
       statement: "Each redelivered payment event created 2 reservations.",
       reservationsPerOrderEvent: 2,
     },
-    conclusionHash: "a".repeat(64),
+    conclusionHash: "",
     repoStateHash: "b".repeat(64),
     repoStateFiles: ["src/commerce/handlers/payment-confirmed.ts"],
   };
+  return { ...report, conclusionHash: hashIncidentConclusion(report) };
 }
 
-function findingJson(id = incidentId): string {
+function findingJson(
+  id = incidentId,
+  jiraIssueKey = INVESTIGATION_JIRA_ISSUE_KEY,
+): string {
   return JSON.stringify({
     incidentId: id,
-    jiraIssueKey: INVESTIGATION_JIRA_ISSUE_KEY,
+    jiraIssueKey,
     jiraTitle: PAY_1042.title,
     jiraContext: {
       project: PAY_1042.project,
@@ -145,6 +150,11 @@ describe("incident report loading", () => {
       summary: incident.summary,
       affectedBrands: ["studio", "adorn", "atelier"],
     });
+    writeFileSync(
+      path.join(reportsDir, `${incidentId}.json`),
+      JSON.stringify({ ...incident, summary: "tampered summary" }),
+    );
+    expect(() => loadIncidentReport(reportsDir, incidentId)).toThrow(/conclusion hash/);
     expect(() => loadIncidentReport(reportsDir, "inc_" + "c".repeat(16))).toThrow(/not found/);
     writeFileSync(path.join(reportsDir, `${"inc_" + "d".repeat(16)}.json`), "{}\n");
     expect(() => loadIncidentReport(reportsDir, "inc_" + "d".repeat(16))).toThrow(/incidentId/);
@@ -172,7 +182,7 @@ describe("investigation findings", () => {
   });
 
   it("requires the Jira MCP ticket before naming a root cause", () => {
-    const prompt = investigationPrompt(sampleIncident());
+    const prompt = investigationPrompt(sampleIncident(), INVESTIGATION_JIRA_ISSUE_KEY);
     expect(prompt).toContain(incidentId);
     expect(prompt).toContain("PAY-1042");
     expect(prompt).toContain("get_issue");
@@ -186,6 +196,25 @@ describe("investigation findings", () => {
 });
 
 describe("read-only investigation with Jira MCP", () => {
+  it("binds each investigation to the explicitly selected Jira occurrence", async () => {
+    const reportsDir = mkdtempSync(path.join(tmpdir(), "nirbhaya-issue-key-"));
+    const selectedIssue = "PAY-1038";
+    const investigation = await investigateIncident({
+      report: sampleIncident(),
+      jiraIssueKey: selectedIssue,
+      reportsDir,
+      repoRoot,
+      apiKey: "cursor_test",
+      investigatedAt: new Date("2026-12-01T18:00:00.000Z"),
+      onProgress: () => {},
+      createSession: async () =>
+        finishedSession(findingJson(incidentId, selectedIssue)),
+    });
+
+    expect(investigation.report.jira.issueKey).toBe(selectedIssue);
+    expect(investigation.report.findings.jiraIssueKey).toBe(selectedIssue);
+  });
+
   it("offers read tools plus the mcp capability and the Jira server", async () => {
     let seen: InvestigationSessionOptions | undefined;
     const reportsDir = mkdtempSync(path.join(tmpdir(), "nirbhaya-tools-"));
@@ -193,6 +222,7 @@ describe("read-only investigation with Jira MCP", () => {
 
     const investigation = await investigateIncident({
       report: incident,
+      jiraIssueKey: INVESTIGATION_JIRA_ISSUE_KEY,
       reportsDir,
       repoRoot,
       apiKey: "cursor_test",
@@ -254,6 +284,7 @@ describe("read-only investigation with Jira MCP", () => {
     const progress: string[] = [];
     const first = await investigateIncident({
       report: incident,
+      jiraIssueKey: INVESTIGATION_JIRA_ISSUE_KEY,
       reportsDir,
       repoRoot,
       apiKey: "cursor_test",
@@ -285,6 +316,7 @@ describe("read-only investigation with Jira MCP", () => {
     writeFileSync(incidentPath, `${JSON.stringify(incident)}\n`);
     const input = {
       report: incident,
+      jiraIssueKey: INVESTIGATION_JIRA_ISSUE_KEY,
       reportsDir,
       repoRoot,
       apiKey: "cursor_test",
@@ -346,6 +378,7 @@ describe("read-only investigation with Jira MCP", () => {
     await expect(
       investigateIncident({
         report: sampleIncident(),
+        jiraIssueKey: INVESTIGATION_JIRA_ISSUE_KEY,
         reportsDir: tmpdir(),
         repoRoot,
         apiKey: "  ",

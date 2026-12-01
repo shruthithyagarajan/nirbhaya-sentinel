@@ -12,10 +12,11 @@ const repoRoot = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const reportsDir = path.join(repoRoot, "reports");
 
 try {
-  const incidentId = parseIncidentArgument(process.argv);
+  const { incidentId, issueKey } = parseArguments(process.argv);
   const incident = loadIncidentReport(reportsDir, incidentId);
   const investigation = await investigateIncident({
     report: incident,
+    jiraIssueKey: issueKey,
     reportsDir,
     repoRoot,
     apiKey: process.env["CURSOR_API_KEY"],
@@ -38,12 +39,35 @@ try {
   process.exitCode = failure.exitCode;
 }
 
-function parseIncidentArgument(argv: readonly string[]): string {
+function parseArguments(argv: readonly string[]): {
+  readonly incidentId: string;
+  readonly issueKey: string;
+} {
   const args = argv.slice(2);
-  const incidentFlag = args[0];
-  const incidentId = args[1];
-  if (args.length !== 2 || incidentFlag !== "--incident" || incidentId === undefined || incidentId.startsWith("-")) {
-    throw new Error("Usage: npm run sentinel:investigate -- --incident <incident-id>");
+  const values = new Map<string, string>();
+  for (let index = 0; index < args.length; index += 2) {
+    const flag = args[index];
+    const value = args[index + 1];
+    if (
+      flag === undefined ||
+      value === undefined ||
+      value.startsWith("-") ||
+      (flag !== "--incident" && flag !== "--issue")
+    ) {
+      throw usageError();
+    }
+    values.set(flag, value);
   }
-  return incidentId;
+  const incidentId = values.get("--incident");
+  const issueKey = values.get("--issue");
+  if (args.length !== 4 || incidentId === undefined || issueKey === undefined) {
+    throw usageError();
+  }
+  return { incidentId, issueKey };
+}
+
+function usageError(): Error {
+  return new Error(
+    "Usage: npm run sentinel:investigate -- --incident <incident-id> --issue <jira-key>",
+  );
 }

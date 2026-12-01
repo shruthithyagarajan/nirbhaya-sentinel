@@ -1,0 +1,82 @@
+{
+  "project": {
+    "name": "Nirbhaya Sentinel",
+    "preferredKey": "NIR",
+    "type": "team-managed Kanban"
+  },
+  "labels": ["nirbhaya-demo", "fictional-data"],
+  "issues": [
+    {
+      "role": "rehearsal-incident",
+      "localFallbackKey": "PAY-1038",
+      "summary": "Inventory over-reserved after successful payment retry",
+      "issueType": "Bug",
+      "priority": "Highest",
+      "statusAfterSeeding": "Done",
+      "labels": ["production-incident", "payments", "inventory", "rehearsal-occurrence"]
+    },
+    {
+      "role": "interview-incident",
+      "localFallbackKey": "PAY-1042",
+      "summary": "Duplicate inventory reservations following payment confirmation retries",
+      "issueType": "Bug",
+      "priority": "Highest",
+      "statusAfterSeeding": "Open",
+      "labels": ["production-incident", "payments", "inventory", "interview-occurrence"]
+    },
+    {
+      "role": "decoy",
+      "localFallbackKey": "PAY-1036",
+      "summary": "Refund webhook remains pending after gateway acknowledgement",
+      "issueType": "Bug",
+      "priority": "High",
+      "statusAfterSeeding": "Open",
+      "labels": ["payments", "refunds", "webhook"]
+    },
+    {
+      "role": "decoy",
+      "localFallbackKey": "INT-552",
+      "summary": "Carrier webhook signature validation intermittently times out",
+      "issueType": "Bug",
+      "priority": "High",
+      "statusAfterSeeding": "Open",
+      "labels": ["webhook", "carrier", "reliability"]
+    },
+    {
+      "role": "decoy",
+      "localFallbackKey": "ORD-886",
+      "summary": "UAE fulfillment status delayed after carrier handoff",
+      "issueType": "Bug",
+      "priority": "Medium",
+      "statusAfterSeeding": "Open",
+      "labels": ["fulfillment", "uae"]
+    },
+    {
+      "role": "decoy",
+      "localFallbackKey": "INV-224",
+      "summary": "Low-stock alert delayed for Atelier warehouse transfers",
+      "issueType": "Bug",
+      "priority": "Medium",
+      "statusAfterSeeding": "Open",
+      "labels": ["inventory", "atelier", "alerts"]
+    },
+    {
+      "role": "decoy",
+      "localFallbackKey": "CAT-317",
+      "summary": "Studio product imagery intermittently missing in UK catalog",
+      "issueType": "Bug",
+      "priority": "Low",
+      "statusAfterSeeding": "Open",
+      "labels": ["catalog", "uk"]
+    },
+    {
+      "role": "decoy",
+      "localFallbackKey": "CAT-321",
+      "summary": "Adorn search facets briefly show stale collection counts",
+      "issueType": "Bug",
+      "priority": "Low",
+      "statusAfterSeeding": "Open",
+      "labels": ["catalog", "adorn", "search"]
+    }
+  ]
+}

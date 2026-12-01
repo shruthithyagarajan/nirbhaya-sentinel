@@ -104,5 +104,12 @@ export function loadRemediationProposal(
   if (parsed.status !== "awaiting_remediation_approval") {
     throw new Error("Remediation proposal is not awaiting approval.");
   }
+  const { proposalHash, ...body } = parsed;
+  const recomputed = sha256(canonicalJson(body));
+  if (recomputed !== proposalHash) {
+    throw new Error(
+      "Proposal hash does not match proposal contents. Proposal may have been modified.",
+    );
+  }
   return parsed;
 }

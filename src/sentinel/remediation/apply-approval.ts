@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { writeJsonAtomic } from "../report/atomic-write.js";
 import { hashRepositoryState, sha256 } from "../report/hash.js";
@@ -121,11 +121,21 @@ export function applyValidatedPatchToOriginal(input: {
   readonly approval: ApplyApproval;
 }): readonly string[] {
   assertApplyApprovalFresh(input);
-  const written: string[] = [];
+  const prepared: Array<{
+    readonly path: string;
+    readonly absolute: string;
+    readonly before: string;
+    readonly after: string;
+  }> = [];
+  const seen = new Set<string>();
   for (const change of input.patch.changes) {
     if (!isRemediationWritablePath(change.path)) {
       throw new ApplyApprovalError(`Refusing to apply non-allowlisted path: ${change.path}`);
     }
+    if (seen.has(change.path)) {
+      throw new ApplyApprovalError(`Refusing duplicate patch path: ${change.path}`);
+    }
+    seen.add(change.path);
     const absolute = path.resolve(input.repoRoot, change.path);
     const prefix = path.resolve(input.repoRoot) + path.sep;
     if (!absolute.startsWith(prefix)) {
@@ -138,10 +148,35 @@ export function applyValidatedPatchToOriginal(input: {
         `Original file changed since patch validation: ${change.path}`,
       );
     }
-    writeFileSync(absolute, change.after);
-    written.push(change.path);
+    if (sha256(change.after) !== change.afterSha256) {
+      throw new ApplyApprovalError(`Validated after hash is invalid: ${change.path}`);
+    }
+    prepared.push({ path: change.path, absolute, before: current, after: change.after });
   }
-  return written;
+
+  const written: typeof prepared = [];
+  try {
+    for (const file of prepared) {
+      const temporary = `${file.absolute}.sentinel-apply.tmp`;
+      try {
+        writeFileSync(temporary, file.after, { flag: "wx" });
+        renameSync(temporary, file.absolute);
+      } finally {
+        rmSync(temporary, { force: true });
+      }
+      written.push(file);
+    }
+  } catch (error) {
+    for (const file of written.reverse()) {
+      writeFileSync(file.absolute, file.before);
+    }
+    throw new ApplyApprovalError(
+      `Patch application failed and prior writes were rolled back: ${
+        error instanceof Error ? error.message : "unknown write error"
+      }`,
+    );
+  }
+  return written.map((file) => file.path);
 }
 
 function isErrno(error: unknown, code: string): boolean {

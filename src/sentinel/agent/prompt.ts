@@ -1,11 +1,10 @@
 import type { IncidentReport } from "../report/incident-report.js";
 import {
-  INVESTIGATION_JIRA_ISSUE_KEY,
   JIRA_MCP_SERVER_NAME,
   JIRA_MCP_TOOL_NAME,
 } from "../jira/mcp-config.js";
 
-export function investigationPrompt(report: IncidentReport): string {
+export function investigationPrompt(report: IncidentReport, jiraIssueKey: string): string {
   return `You are investigating a production incident for Nirbhaya Group. Inspect the repository and explain the duplicate inventory reservations. Do not modify files, do not run shell commands, and do not claim that a fix has been verified.
 
 Incident ${report.incidentId}
@@ -17,7 +16,7 @@ Structured Sentinel incident report:
 ${JSON.stringify(report, null, 2)}
 
 Required workflow:
-1. Call the MCP tool ${JIRA_MCP_TOOL_NAME} on the ${JIRA_MCP_SERVER_NAME} server with issueKey "${INVESTIGATION_JIRA_ISSUE_KEY}". Retrieve the simulated Jira ticket before drawing conclusions.
+1. Call the MCP tool ${JIRA_MCP_TOOL_NAME} on the ${JIRA_MCP_SERVER_NAME} server with issueKey "${jiraIssueKey}". Retrieve the simulated Jira ticket before drawing conclusions.
 2. Inspect the commerce source under src/commerce, especially the payment confirmation handler and store.
 3. Correlate the ticket's initial observations with the Sentinel incident report and the source code.
 4. Distinguish the stable business event identifier (eventId) from the delivery-specific identifier (deliveryId).
@@ -30,7 +29,7 @@ Commerce contract tests are under src/tests/payment-confirmed.test.ts.
 Reply with one JSON object and no other text. Use this shape:
 {
   "incidentId": "${report.incidentId}",
-  "jiraIssueKey": "${INVESTIGATION_JIRA_ISSUE_KEY}",
+  "jiraIssueKey": "${jiraIssueKey}",
   "jiraTitle": "",
   "jiraContext": {
     "project": "",

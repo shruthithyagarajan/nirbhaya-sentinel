@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "vitest run",
+    "typecheck": "tsc --noEmit",
     "sentinel:reproduce": "tsx src/sentinel/cli.ts",
     "sentinel:investigate": "tsx src/sentinel/investigate-cli.ts",
     "sentinel:jira-demo": "tsx src/sentinel/jira/demo-get-issue.ts",

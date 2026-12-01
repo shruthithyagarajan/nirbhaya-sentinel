@@ -35,7 +35,16 @@ describe("simulated Jira lookup", () => {
 
   it("lists the open queue with the critical incident first", () => {
     const issues = listOpenIssues();
-    expect(issues.map((issue) => issue.key)).toEqual(["PAY-1042", "ORD-886", "CAT-317"]);
+    expect(issues.map((issue) => issue.key)).toEqual([
+      "PAY-1042",
+      "PAY-1036",
+      "INT-552",
+      "ORD-886",
+      "INV-224",
+      "CAT-317",
+      "CAT-321",
+    ]);
+    expect(issues.map((issue) => issue.key)).not.toContain("PAY-1038");
     expect(issues[0]).toMatchObject({
       key: "PAY-1042",
       priority: "Critical",

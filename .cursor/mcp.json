@@ -9,14 +9,3 @@
     }
   }
 }
-{
-  "mcpServers": {
-    "nirbhaya-jira": {
-      "type": "stdio",
-      "command": "${workspaceFolder}/node_modules/.bin/tsx",
-      "args": [
-        "${workspaceFolder}/src/sentinel/jira/mcp-server.ts"
-      ]
-    }
-  }
-}

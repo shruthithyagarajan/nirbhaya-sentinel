@@ -33,6 +33,7 @@ import {
 import {
   buildRemediationProposal,
   hashIncidentConclusion,
+  loadRemediationProposal,
   writeRemediationProposal,
 } from "../sentinel/remediation/proposal.js";
 import {
@@ -240,6 +241,17 @@ describe("remediation authorization (gate 1)", () => {
     expect(approval.attributionNote).toContain("not authenticated");
     writeRemediationApproval(reportsDir, approval);
     expect(loadRemediationApproval(reportsDir, incidentId).attributedTo).toBe("suresh");
+
+    writeRemediationProposal(reportsDir, proposal);
+    const tamperedProposal = {
+      ...proposal,
+      summary: { ...proposal.summary, rootCause: "tampered after approval" },
+    };
+    writeFileSync(
+      path.join(reportsDir, `${incidentId}.remediation-proposal.json`),
+      `${JSON.stringify(tamperedProposal)}\n`,
+    );
+    expect(() => loadRemediationProposal(reportsDir, incidentId)).toThrow(/Proposal hash/);
   });
 
   it("rejects stale investigation and repository hashes", () => {
@@ -560,6 +572,43 @@ describe("patch application authorization (gate 2)", () => {
 
     // Gate 1 remediation approval must not be confused with apply approval.
     expect(approval.authorizes).not.toBe("temp_workspace_remediation_only");
+
+    const storePath = "src/commerce/store/memory-store.ts";
+    const invalidMultiFilePatch = buildValidatedPatch({
+      incidentId,
+      createdAt: new Date("2026-11-30T21:01:00.000Z"),
+      remediationRunId: "run-remediation",
+      remediationAgentId: "agent-remediation",
+      repoStateHashAtValidation: repoState.hash,
+      investigationConclusionHash: "a".repeat(64),
+      incidentConclusionHash: "b".repeat(64),
+      remediationApprovalAttributedTo: "suresh",
+      changes: [
+        patch.changes[0]!,
+        {
+          path: storePath,
+          beforeSha256: "0".repeat(64),
+          afterSha256: sha256("export const changed = true;\n"),
+          before: "export {};\n",
+          after: "export const changed = true;\n",
+          unifiedDiff: `--- a/${storePath}\n+++ b/${storePath}\n-export {};\n+export const changed = true;\n`,
+        },
+      ],
+    });
+    const invalidApproval = approvePatchApplication({
+      patch: invalidMultiFilePatch,
+      repoRoot: fixtureRoot,
+      attributedTo: "suresh",
+      approvedAt: new Date("2026-11-30T21:04:00.000Z"),
+    });
+    expect(() =>
+      applyValidatedPatchToOriginal({
+        repoRoot: fixtureRoot,
+        patch: invalidMultiFilePatch,
+        approval: invalidApproval,
+      }),
+    ).toThrow(/Original file changed/);
+    expect(readFileSync(path.join(fixtureRoot, handlerPath), "utf8")).toBe(before);
 
     const written = applyValidatedPatchToOriginal({
       repoRoot: fixtureRoot,

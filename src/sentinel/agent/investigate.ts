@@ -2,11 +2,11 @@ import { CursorAgentError, type McpServerConfig } from "@cursor/sdk";
 import type { IncidentReport } from "../report/incident-report.js";
 import { writeInvestigationReport, type InvestigationReport } from "../report/investigation-report.js";
 import {
-  INVESTIGATION_JIRA_ISSUE_KEY,
   JIRA_MCP_SERVER_NAME,
   JIRA_MCP_TOOL_NAME,
   investigationMcpServers,
 } from "../jira/mcp-config.js";
+import { assertIssueKey } from "../jira/lookup.js";
 import { FindingParseError, parseInvestigationFinding } from "./finding.js";
 import { investigationPrompt } from "./prompt.js";
 import {
@@ -59,6 +59,7 @@ export class InvestigationError extends Error {
 
 export async function investigateIncident(input: {
   readonly report: IncidentReport;
+  readonly jiraIssueKey: string;
   readonly reportsDir: string;
   readonly repoRoot: string;
   readonly apiKey: string | undefined;
@@ -66,6 +67,7 @@ export async function investigateIncident(input: {
   readonly createSession: InvestigationSessionFactory;
   readonly onProgress: (line: string) => void;
 }): Promise<{ readonly report: InvestigationReport; readonly path: string }> {
+  const jiraIssueKey = assertIssueKey(input.jiraIssueKey);
   const apiKey = input.apiKey?.trim() ?? "";
   if (apiKey.length === 0) {
     throw new InvestigationError(
@@ -96,7 +98,7 @@ export async function investigateIncident(input: {
   }
 
   try {
-    const run = await session.send(investigationPrompt(input.report));
+    const run = await session.send(investigationPrompt(input.report, jiraIssueKey));
     input.onProgress(`run ${run.id}`);
     let assistantText = "";
     for await (const event of run.stream()) {
@@ -125,9 +127,9 @@ export async function investigateIncident(input: {
           : "The investigation result could not be read.";
       throw new InvestigationError(`${message} No investigation report was written.`, 1);
     }
-    if (findings.jiraIssueKey !== INVESTIGATION_JIRA_ISSUE_KEY) {
+    if (findings.jiraIssueKey !== jiraIssueKey) {
       throw new InvestigationError(
-        `Investigation named Jira issue ${findings.jiraIssueKey}, expected ${INVESTIGATION_JIRA_ISSUE_KEY}.`,
+        `Investigation named Jira issue ${findings.jiraIssueKey}, expected ${jiraIssueKey}.`,
         1,
       );
     }
@@ -139,7 +141,7 @@ export async function investigateIncident(input: {
       model: INVESTIGATION_MODEL_ID,
       allowedTools: INVESTIGATION_TOOLS,
       jira: {
-        issueKey: INVESTIGATION_JIRA_ISSUE_KEY,
+        issueKey: jiraIssueKey,
         mcpServer: JIRA_MCP_SERVER_NAME,
         tool: JIRA_MCP_TOOL_NAME,
       },
