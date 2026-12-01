@@ -1,8 +1,9 @@
 {
   "project": {
     "name": "Nirbhaya Sentinel",
-    "preferredKey": "NIR",
-    "type": "team-managed Kanban"
+    "key": "KAN",
+    "type": "team-managed Kanban",
+    "url": "https://shruthisworkspace-12043216.atlassian.net/jira/software/projects/KAN"
   },
   "labels": ["nirbhaya-demo", "fictional-data"],
   "issues": [
