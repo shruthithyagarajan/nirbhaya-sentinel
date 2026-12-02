@@ -3,11 +3,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { seedStore } from "../commerce/catalog/seed.js";
+import { catalog, seedStore } from "../commerce/catalog/seed.js";
 import { processPaymentConfirmed } from "../commerce/handlers/payment-confirmed.js";
 import { placeOrder } from "../commerce/orders/place-order.js";
+import { inventoryKey } from "../commerce/store/memory-store.js";
 import { detectDuplicateReservations } from "../sentinel/incident/detector.js";
-import { reproducePaymentRedelivery } from "../sentinel/incident/scenario.js";
+import type { RedeliveryReproduction } from "../sentinel/incident/scenario.js";
 import { canonicalJson, hashRepositoryState, sha256 } from "../sentinel/report/hash.js";
 import {
   buildIncidentReport,
@@ -18,8 +19,73 @@ import {
 const repoRoot = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const detectedAt = new Date("2026-11-30T16:00:00.000Z");
 
+/** A stored duplicate, independent of whether the payment handler still creates one. */
+function duplicateReproduction(): RedeliveryReproduction {
+  const store = seedStore();
+  const runs: RedeliveryReproduction["runs"][number][] = [];
+  for (const item of catalog) {
+    const orderId = `ord_${item.brand}`;
+    const eventId = `evt_${item.brand}`;
+    const paymentId = `pay_${item.brand}`;
+    const deliveryIds = [`del_${item.brand}_1`, `del_${item.brand}_2`] as const;
+    const order = placeOrder(store, {
+      id: orderId,
+      brand: item.brand,
+      region: item.region,
+      currency: item.currency,
+      lines: [{ sku: item.sku, quantity: 1 }],
+    });
+    const position = store.inventory.get(inventoryKey(item.brand, item.region, item.sku));
+    if (position === undefined) {
+      throw new Error(`missing seed stock for ${item.sku}`);
+    }
+    const reservationIds = deliveryIds.map(
+      (deliveryId) => `rsv_${order.id}_${deliveryId}_${item.sku}`,
+    );
+    for (const [index, deliveryId] of deliveryIds.entries()) {
+      const reservationId = reservationIds[index];
+      if (reservationId === undefined) {
+        throw new Error(`missing reservation id for ${deliveryId}`);
+      }
+      store.reservations.push({
+        id: reservationId,
+        orderId: order.id,
+        paymentId,
+        eventId,
+        deliveryId,
+        sku: item.sku,
+        quantity: 1,
+      });
+      store.processedDeliveryIds.add(deliveryId);
+    }
+    position.available -= 2;
+    position.reserved += 2;
+    order.reservedUnits = 2;
+    order.status = "paid";
+    order.paymentId = paymentId;
+    runs.push({
+      orderId: order.id,
+      brand: order.brand,
+      sku: item.sku,
+      eventId,
+      paymentId,
+      deliveryIds,
+      orderedUnits: 1,
+      onHand: item.onHand,
+      availableBefore: item.onHand,
+      reservedBefore: 0,
+      availableAfter: item.onHand - 2,
+      reservedAfter: 2,
+      reservedUnits: 2,
+      reservationCount: 2,
+      reservationIds,
+    });
+  }
+  return { store, runs };
+}
+
 function incident(): IncidentReport {
-  const reproduction = reproducePaymentRedelivery();
+  const reproduction = duplicateReproduction();
   return buildIncidentReport({
     runs: reproduction.runs,
     violations: detectDuplicateReservations(reproduction.store),
@@ -29,8 +95,8 @@ function incident(): IncidentReport {
 }
 
 describe("duplicate reservation detection", () => {
-  it("finds one extra reservation per brand after payment redelivery", () => {
-    const reproduction = reproducePaymentRedelivery();
+  it("finds one extra reservation per brand when one event was reserved twice", () => {
+    const reproduction = duplicateReproduction();
     const violations = detectDuplicateReservations(reproduction.store);
 
     expect(violations).toEqual([
@@ -128,7 +194,7 @@ describe("incident report", () => {
 
 describe("incident hashes", () => {
   it("keeps the conclusion hash stable when only the detection time changes", () => {
-    const reproduction = reproducePaymentRedelivery();
+    const reproduction = duplicateReproduction();
     const violations = detectDuplicateReservations(reproduction.store);
     const first = buildIncidentReport({
       runs: reproduction.runs,
@@ -150,7 +216,7 @@ describe("incident hashes", () => {
   });
 
   it("preserves a previous report when the same incident occurs again", () => {
-    const reproduction = reproducePaymentRedelivery();
+    const reproduction = duplicateReproduction();
     const violations = detectDuplicateReservations(reproduction.store);
     const input = {
       runs: reproduction.runs,
