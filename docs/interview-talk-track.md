@@ -1,12 +1,12 @@
 # Nirbhaya Sentinel interview talk track
 
-Copy/paste script for a 12–15 minute presentation. Rehearse the complete flow
-with `KAN-1`; use `KAN-2` for the interview. Bracketed text is an on-screen
+Copy/paste script for a 12–15 minute session. Complete the flow with `KAN-1`
+first; use `KAN-2` for the interview. Bracketed text is an on-screen
 action, not spoken narration.
 
 ## 0:00–1:30 — Orient to Cursor
 
-[Open the untouched `demo/interview` worktree with the Agent window visible.]
+[Open the untouched `interview` worktree with the Agent window visible.]
 
 Say:
 
@@ -34,7 +34,7 @@ Say:
 
 “Ask mode is my read-only orientation step. It helps me understand the system
 before I authorize changes. I can also attach precise context with `@`, such as
-`@README.md`, `@docs/demo-runbook.md`, or a source directory, instead of making
+`@README.md`, `@docs/runbook.md`, or a source directory, instead of making
 the model guess which material matters.”
 
 “That context is explicit and task-specific. It complements the repository’s
@@ -55,7 +55,7 @@ human approvals.”
 we query and present the queue, but it does not weaken the rule.”
 
 “MCP is the connection layer to external tools and data. Here, the authenticated
-Atlassian MCP supplies live Jira data. A separate local, read-only MCP fixture
+Atlassian MCP supplies live Jira data. A separate local, read-only MCP server
 is available only as a clearly labeled deterministic fallback.”
 
 ## 4:00–5:30 — Triage the live incident
@@ -69,9 +69,8 @@ queue, and puts `KAN-2` at the appropriate priority.]
 
 Say:
 
-“This is the open KAN queue from live Atlassian Jira. `KAN-1` was the rehearsal
-occurrence and is Done, so it should not appear here. `KAN-2` is the separate
-interview occurrence.”
+“This is the open KAN queue from live Atlassian Jira. `KAN-1` is Done, so it
+should not appear here. `KAN-2` is the open incident.”
 
 “Jira gives us the report, symptoms, and acceptance criteria. It does not prove
 the root cause. I’ll establish that from repository evidence.”
@@ -186,7 +185,7 @@ were not rewritten to make the change pass.”
 
 [Ask the agent:]
 
-> Create a focused commit for the KAN-2 fix, push this demo branch, and open a
+> Create a focused commit for the KAN-2 fix, push this interview branch, and open a
 > pull request. Summarize the root cause, both safety gates, and test evidence.
 
 [Open the pull request and show the focused diff, CI, and Bugbot review. If the
@@ -213,6 +212,5 @@ incident response with traceable evidence, constrained implementation,
 independent verification, always-on review, and human control at the two
 boundaries that change risk.”
 
-“For this demo, `KAN-1` proved the path in rehearsal and `KAN-2` kept the live
-interview flow fresh. The result is a focused, reviewable engineering handoff,
-not an invisible automated fix.”
+“`KAN-1` established the path, and `KAN-2` is the open incident. The result is
+a focused, reviewable engineering handoff, not an invisible automated fix.”

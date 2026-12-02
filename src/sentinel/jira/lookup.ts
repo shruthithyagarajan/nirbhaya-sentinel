@@ -36,7 +36,7 @@ const priorityRank: Readonly<Record<string, number>> = {
   Low: 3,
 };
 
-/** Returns the simulated open queue in a stable, demo-friendly priority order. */
+/** Returns the open queue in a stable, predictable priority order. */
 export function listOpenIssues(): readonly JiraIssue[] {
   return [...JIRA_ISSUES.values()]
     .filter((issue) => issue.status !== "Done")

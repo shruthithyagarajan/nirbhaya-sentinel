@@ -1,10 +1,10 @@
 # Nirbhaya interview operator checklist
 
-Fill these in before screen sharing:
+Fill these in before the session:
 
 - Live Jira interview key: `KAN-2`
 - Local fallback key: `KAN-2`
-- Interview branch/worktree: `demo/interview`
+- Interview branch/worktree: `interview`
 - Fallback PR URL: `________________`
 - Gate 1 attribution: `________________`
 - Gate 2 attribution: `________________`
@@ -14,7 +14,7 @@ Fill these in before screen sharing:
 - [ ] Worktree is the untouched interview worktree, not the repaired rehearsal worktree.
 - [ ] `git status --short --branch` shows the expected branch and no accidental changes.
 - [ ] Atlassian Jira opens and `/triage-jira` labels the source `Live Atlassian Jira`.
-- [ ] `npm run sentinel:jira-demo` returns the local fallback interview ticket.
+- [ ] `npm run sentinel:jira` returns the local fallback interview ticket.
 - [ ] `npm run typecheck` exits successfully.
 - [ ] `npm test` reports exactly two failing payment idempotency contracts.
 - [ ] GitHub CLI is installed and `gh auth status -h github.com` succeeds.
@@ -53,9 +53,9 @@ node -e "require('dotenv').config({quiet:true}); process.exit(process.env.CURSOR
       In the preparation branch, change `REHEARSAL_INCIDENT.status` and
       `updatedAt` in `src/sentinel/jira/fixture.ts` to match live Jira, then
       remove `KAN-1` from the expected open queue in
-      `src/tests/jira-mcp.test.ts`. Run `npm run sentinel:jira-demo` and
-      `npm test`, and confirm the mirrored queue before screen sharing. This is
-      a fixture synchronization after rehearsal, not a remediation-test edit.
+      `src/tests/jira-mcp.test.ts`. Run `npm run sentinel:jira` and
+      `npm test`, and confirm the mirrored queue before the session. This is
+      a queue synchronization after rehearsal, not a remediation-test edit.
 - [ ] From the validated rehearsal result, create and push a separate fallback
       branch and open a draft pull request. Leave the draft unmerged, record its
       URL above, and confirm its diff, CI result, and Bugbot review are safe to

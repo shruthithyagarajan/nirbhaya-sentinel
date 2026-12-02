@@ -1,22 +1,22 @@
-# Nirbhaya Sentinel demo runbook
+# Nirbhaya Sentinel runbook
 
-Target length: 12–15 minutes. Keep the live story focused on the open interview
-occurrence and one engineering outcome. The completed rehearsal ticket is a
-separate occurrence of the same underlying defect.
+Target length: 12–15 minutes. Keep the live story focused on the open incident
+and one engineering outcome. The completed ticket is a separate occurrence of
+the same underlying defect.
 
 ## Before the call
 
 - Open this repository in Grok Build.
-- Open the untouched `demo/interview` worktree created from the frozen
-  vulnerable baseline. Never reuse the repaired rehearsal worktree.
+- Open the untouched `interview` worktree created from the frozen
+  baseline. Never reuse the repaired rehearsal worktree.
 - Confirm the official Atlassian plugin is authenticated and `/triage-jira`
   reports `Live Atlassian Jira` and returns the open KAN project queue.
-- Approve the project-level `nirbhaya-jira` MCP server before screen sharing;
+- Approve the project-level `nirbhaya-jira` MCP server before the session;
   this is the deterministic fallback, not the source presented as live Jira.
 - Set `CURSOR_API_KEY` in `.env`; never show the file or key.
 - Connect the repository to GitHub and install/enable BugBot for that repository.
 - Confirm the interview Jira key and keep it in the operator checklist.
-- Confirm `npm run sentinel:jira-demo` can start the local Jira MCP server.
+- Confirm `npm run sentinel:jira` can start the local Jira MCP server.
 - Confirm the starting test result is exactly two idempotency contract failures.
 - Keep a pre-created fallback branch/PR available in case network access fails.
 - Clear rehearsal artifacts and terminal history from the interview worktree.
@@ -28,7 +28,7 @@ Ask: “On a scale from one to five, how comfortable is everyone with Grok
 Build—one means this is your first time seeing it, five means you could run this
 session?”
 
-For a low-familiarity audience, orient left to right:
+For a low-familiarity group, orient left to right:
 
 1. Left: workspaces/repositories and prior agent conversations.
 2. Center: the agent conversation, where planning and building stay visible.
@@ -54,9 +54,9 @@ Invoke:
 
 > /triage-jira
 
-The live queue should put the open critical interview occurrence first. The
-completed rehearsal occurrence must not appear in the open queue. Select the
-interview ticket and emphasize that Jira supplies symptoms and acceptance
+The live queue should put the open critical incident first. The completed
+ticket must not appear in the open queue. Select the interview ticket and
+emphasize that Jira supplies symptoms and acceptance
 criteria, not the root cause. Explicitly point out the displayed source label:
 `Live Atlassian Jira`.
 
@@ -87,8 +87,7 @@ Then switch to Plan mode:
 > conflicting-payment behavior. Do not modify tests. Include verification and
 > rollback steps.
 
-Pause on the plan and ask the audience whether the evidence and scope are
-sufficient.
+Pause on the plan and ask whether the evidence and scope are sufficient.
 
 ## 5. Build through the safety gates (3 minutes)
 
@@ -112,7 +111,7 @@ boundary or rewrite tests.
 
 Ask the agent only after the validated patch has passed both approval gates:
 
-> Create a focused commit for the <interview-jira-key> fix, push this demo branch, and open
+> Create a focused commit for the <interview-jira-key> fix, push this interview branch, and open
 > a pull request. Summarize the root cause, safety gates, and test evidence.
 
 Open the PR in GitHub and show:

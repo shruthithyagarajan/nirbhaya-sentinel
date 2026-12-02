@@ -10,25 +10,25 @@
       "role": "rehearsal-incident",
       "liveKey": "KAN-1",
       "localFallbackKey": "KAN-1",
-      "summary": "Duplicate stock reservations after payment retry across three brands — rehearsal occurrence",
+      "summary": "Duplicate stock reservations after payment retry across three brands",
       "issueType": "Bug",
       "priority": "Highest",
       "status": "To Do",
-      "statusAfterRehearsal": "Done",
-      "labels": ["production-incident", "payments", "inventory", "shared-commerce", "multi-brand", "rehearsal-occurrence"]
+      "closedStatus": "Done",
+      "labels": ["production-incident", "payments", "inventory", "shared-commerce", "multi-brand"]
     },
     {
       "role": "interview-incident",
       "liveKey": "KAN-2",
       "localFallbackKey": "KAN-2",
-      "summary": "Paid orders reserve inventory twice after provider retry — interview occurrence",
+      "summary": "Paid orders reserve inventory twice after provider retry",
       "issueType": "Bug",
       "priority": "Highest",
       "status": "To Do",
-      "labels": ["production-incident", "payments", "inventory", "shared-commerce", "multi-brand", "interview-occurrence"]
+      "labels": ["production-incident", "payments", "inventory", "shared-commerce", "multi-brand"]
     },
     {
-      "role": "decoy",
+      "role": "backlog",
       "liveKey": "KAN-4",
       "localFallbackKey": "KAN-4",
       "summary": "UK refund remains pending in ERP after gateway acknowledgement",
@@ -38,7 +38,7 @@
       "labels": ["payments", "refunds", "finance", "erp", "uk", "reconciliation"]
     },
     {
-      "role": "decoy",
+      "role": "backlog",
       "liveKey": "KAN-8",
       "localFallbackKey": "KAN-8",
       "summary": "India checkout address-validation retries delay order creation",
@@ -48,7 +48,7 @@
       "labels": ["checkout", "commerce", "oms", "customer-experience", "india", "provider-retry"]
     },
     {
-      "role": "decoy",
+      "role": "backlog",
       "liveKey": "KAN-6",
       "localFallbackKey": "KAN-6",
       "summary": "Atelier leather-goods shipment status delayed after UAE carrier handoff",
@@ -58,7 +58,7 @@
       "labels": ["atelier", "handbags", "leather-goods", "fulfillment", "carrier", "uae"]
     },
     {
-      "role": "decoy",
+      "role": "backlog",
       "liveKey": "KAN-3",
       "localFallbackKey": "KAN-3",
       "summary": "Atelier handbag availability update delayed after warehouse allocation",
@@ -68,7 +68,7 @@
       "labels": ["atelier", "handbags", "inventory", "fulfillment", "oms", "uae"]
     },
     {
-      "role": "decoy",
+      "role": "backlog",
       "liveKey": "KAN-5",
       "localFallbackKey": "KAN-5",
       "summary": "Studio seasonal apparel imagery missing from UK storefront variants",
@@ -78,7 +78,7 @@
       "labels": ["studio", "apparel", "catalog", "merchandising", "storefront", "uk"]
     },
     {
-      "role": "decoy",
+      "role": "backlog",
       "liveKey": "KAN-7",
       "localFallbackKey": "KAN-7",
       "summary": "Adorn gemstone and material filters stale after India catalog publish",
