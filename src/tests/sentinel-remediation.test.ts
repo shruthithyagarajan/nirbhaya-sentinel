@@ -33,6 +33,7 @@ import {
 import {
   buildRemediationProposal,
   hashIncidentConclusion,
+  loadRemediationProposal,
   writeRemediationProposal,
 } from "../sentinel/remediation/proposal.js";
 import {
@@ -50,7 +51,7 @@ import {
 import type { IncidentReport } from "../sentinel/report/incident-report.js";
 import type { InvestigationReport } from "../sentinel/report/investigation-report.js";
 import { hashRepositoryState, sha256 } from "../sentinel/report/hash.js";
-import { PAY_1042 } from "../sentinel/jira/fixture.js";
+import { KAN_1 } from "../sentinel/jira/fixture.js";
 
 const repoRoot = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const incidentId = "inc_aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
@@ -112,7 +113,7 @@ function sampleInvestigation(): InvestigationReport {
     model: "composer-2.5",
     allowedTools: ["read", "grep", "glob", "ls", "mcp"],
     jira: {
-      issueKey: "PAY-1042",
+      issueKey: "KAN-1",
       mcpServer: "nirbhaya-jira",
       tool: "get_issue",
     },
@@ -120,16 +121,16 @@ function sampleInvestigation(): InvestigationReport {
     remediation: "not_performed",
     findings: {
       incidentId,
-      jiraIssueKey: "PAY-1042",
-      jiraTitle: PAY_1042.title,
+      jiraIssueKey: "KAN-1",
+      jiraTitle: KAN_1.title,
       jiraContext: {
-        project: PAY_1042.project,
-        status: PAY_1042.status,
-        priority: PAY_1042.priority,
-        assignee: PAY_1042.assignee,
-        description: PAY_1042.description,
-        initialObservations: [...PAY_1042.initialObservations],
-        acceptanceCriteria: [...PAY_1042.acceptanceCriteria],
+        project: KAN_1.project,
+        status: KAN_1.status,
+        priority: KAN_1.priority,
+        assignee: KAN_1.assignee,
+        description: KAN_1.description,
+        initialObservations: [...KAN_1.initialObservations],
+        acceptanceCriteria: [...KAN_1.acceptanceCriteria],
       },
       jiraFacts: ["Payment provider reports successful payment."],
       codeConclusions: ["Handler deduplicates on deliveryId."],
@@ -578,5 +579,100 @@ describe("patch application authorization (gate 2)", () => {
         approval,
       }),
     ).toThrow(/does not match the current patch hash/);
+  });
+
+  it("rejects a proposal whose stored hash does not match its contents", () => {
+    const investigation = sampleInvestigation();
+    const incidentBase = sampleIncident();
+    const repoState = hashRepositoryState(repoRoot);
+    const incident: IncidentReport = {
+      ...incidentBase,
+      conclusionHash: hashIncidentConclusion(incidentBase),
+      repoStateHash: repoState.hash,
+      repoStateFiles: repoState.files,
+    };
+    const proposal = buildRemediationProposal({
+      incident,
+      investigation,
+      repoRoot,
+      proposedAt: new Date("2026-11-30T20:10:00.000Z"),
+    });
+    const reportsDir = mkdtempSync(path.join(tmpdir(), "nirbhaya-proposal-"));
+    writeRemediationProposal(reportsDir, proposal);
+    expect(loadRemediationProposal(reportsDir, incidentId).proposalHash).toBe(proposal.proposalHash);
+
+    const storedPath = path.join(reportsDir, `${incidentId}.remediation-proposal.json`);
+    const stored = JSON.parse(readFileSync(storedPath, "utf8")) as { proposalHash: string };
+    stored.proposalHash = "a".repeat(64);
+    writeFileSync(storedPath, JSON.stringify(stored));
+    expect(() => loadRemediationProposal(reportsDir, incidentId)).toThrow(/Proposal hash/);
+  });
+
+  it("checks every patch file before writing any file", () => {
+    const fixtureRoot = mkdtempSync(path.join(tmpdir(), "nirbhaya-preflight-"));
+    mkdirSync(path.join(fixtureRoot, "src", "commerce", "handlers"), { recursive: true });
+    mkdirSync(path.join(fixtureRoot, "src", "commerce", "store"), { recursive: true });
+    mkdirSync(path.join(fixtureRoot, "src", "commerce", "domain"), { recursive: true });
+    mkdirSync(path.join(fixtureRoot, "src", "sentinel"), { recursive: true });
+    mkdirSync(path.join(fixtureRoot, "src", "tests"), { recursive: true });
+    writeFileSync(path.join(fixtureRoot, "package.json"), "{}\n");
+    writeFileSync(path.join(fixtureRoot, "package-lock.json"), "{}\n");
+    writeFileSync(path.join(fixtureRoot, "tsconfig.json"), "{}\n");
+    writeFileSync(path.join(fixtureRoot, "src/sentinel/keep.ts"), "export {};\n");
+    writeFileSync(path.join(fixtureRoot, "src/tests/keep.test.ts"), "export {};\n");
+    writeFileSync(path.join(fixtureRoot, "src/commerce/domain/types.ts"), "export {};\n");
+    const handlerPath = "src/commerce/handlers/payment-confirmed.ts";
+    const storePath = "src/commerce/store/memory-store.ts";
+    const handlerBefore = "export const bug = true;\n";
+    const storeBefore = "export const store = true;\n";
+    writeFileSync(path.join(fixtureRoot, handlerPath), handlerBefore);
+    writeFileSync(path.join(fixtureRoot, storePath), storeBefore);
+    const repoState = hashRepositoryState(fixtureRoot);
+    const handlerAfter = "export const bug = false;\n";
+    const storeAfter = "export const store = false;\n";
+    const patch = buildValidatedPatch({
+      incidentId,
+      createdAt: new Date("2026-11-30T21:10:00.000Z"),
+      remediationRunId: "run-remediation",
+      remediationAgentId: "agent-remediation",
+      repoStateHashAtValidation: repoState.hash,
+      investigationConclusionHash: "a".repeat(64),
+      incidentConclusionHash: "b".repeat(64),
+      remediationApprovalAttributedTo: "suresh",
+      changes: [
+        {
+          path: handlerPath,
+          beforeSha256: sha256(handlerBefore),
+          afterSha256: sha256(handlerAfter),
+          before: handlerBefore,
+          after: handlerAfter,
+          unifiedDiff: "handler",
+        },
+        {
+          path: storePath,
+          beforeSha256: sha256("not the current store\n"),
+          afterSha256: sha256(storeAfter),
+          before: "not the current store\n",
+          after: storeAfter,
+          unifiedDiff: "store",
+        },
+      ],
+    });
+    const approval = approvePatchApplication({
+      patch,
+      repoRoot: fixtureRoot,
+      attributedTo: "suresh",
+      approvedAt: new Date("2026-11-30T21:11:00.000Z"),
+    });
+
+    expect(() =>
+      applyValidatedPatchToOriginal({
+        repoRoot: fixtureRoot,
+        patch,
+        approval,
+      }),
+    ).toThrow(/Original file changed since patch validation: src\/commerce\/store\/memory-store.ts/);
+    expect(readFileSync(path.join(fixtureRoot, handlerPath), "utf8")).toBe(handlerBefore);
+    expect(readFileSync(path.join(fixtureRoot, storePath), "utf8")).toBe(storeBefore);
   });
 });

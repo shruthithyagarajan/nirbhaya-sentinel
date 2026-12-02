@@ -111,9 +111,16 @@ export function assertApplyApprovalFresh(input: {
   }
 }
 
+interface PreparedPatchWrite {
+  readonly path: string;
+  readonly absolute: string;
+  readonly after: string;
+}
+
 /**
  * Applies a validated patch to the original repository after gate-2 approval.
- * Not invoked by live Phase 4 commands in this implementation phase.
+ * Every file is checked before the first write so a later rejection cannot
+ * leave an earlier file changed.
  */
 export function applyValidatedPatchToOriginal(input: {
   readonly repoRoot: string;
@@ -121,27 +128,53 @@ export function applyValidatedPatchToOriginal(input: {
   readonly approval: ApplyApproval;
 }): readonly string[] {
   assertApplyApprovalFresh(input);
+  const prepared = preflightPatchWrites(input.repoRoot, input.patch);
   const written: string[] = [];
-  for (const change of input.patch.changes) {
+  for (const change of prepared) {
+    writeFileSync(change.absolute, change.after);
+    written.push(change.path);
+  }
+  return written;
+}
+
+function preflightPatchWrites(
+  repoRoot: string,
+  patch: ValidatedRemediationPatch,
+): readonly PreparedPatchWrite[] {
+  const root = path.resolve(repoRoot);
+  const prefix = root + path.sep;
+  return patch.changes.map((change) => {
     if (!isRemediationWritablePath(change.path)) {
       throw new ApplyApprovalError(`Refusing to apply non-allowlisted path: ${change.path}`);
     }
-    const absolute = path.resolve(input.repoRoot, change.path);
-    const prefix = path.resolve(input.repoRoot) + path.sep;
+    if (change.path.split("/").some((part) => part === ".." || part === "")) {
+      throw new ApplyApprovalError(`Refusing path traversal on apply: ${change.path}`);
+    }
+    const absolute = path.resolve(root, change.path);
     if (!absolute.startsWith(prefix)) {
       throw new ApplyApprovalError(`Refusing path traversal on apply: ${change.path}`);
     }
-    const current = readFileSync(absolute, "utf8");
-    const currentHash = sha256(current);
-    if (currentHash !== change.beforeSha256) {
+    if (sha256(change.after) !== change.afterSha256) {
+      throw new ApplyApprovalError(
+        `Patch after-image hash does not match contents: ${change.path}`,
+      );
+    }
+    let current: string;
+    try {
+      current = readFileSync(absolute, "utf8");
+    } catch (error) {
+      if (isErrno(error, "ENOENT")) {
+        throw new ApplyApprovalError(`Original file is missing: ${change.path}`);
+      }
+      throw error;
+    }
+    if (sha256(current) !== change.beforeSha256) {
       throw new ApplyApprovalError(
         `Original file changed since patch validation: ${change.path}`,
       );
     }
-    writeFileSync(absolute, change.after);
-    written.push(change.path);
-  }
-  return written;
+    return { path: change.path, absolute, after: change.after };
+  });
 }
 
 function isErrno(error: unknown, code: string): boolean {

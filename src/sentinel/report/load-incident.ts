@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Brand } from "../../commerce/domain/types.js";
-import type { IncidentReport } from "./incident-report.js";
+import { hashIncidentConclusion, type IncidentReport } from "./incident-report.js";
 
 const incidentIdPattern =
   /^inc_(?:[0-9a-f]{16}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
@@ -84,6 +84,9 @@ function validateIncidentReport(value: unknown, expectedId: string): IncidentRep
     repoStateHash: requiredHash(value, "repoStateHash"),
     repoStateFiles: requiredStringList(value, "repoStateFiles"),
   };
+  if (hashIncidentConclusion(report) !== report.conclusionHash) {
+    throw new Error("Incident conclusion hash does not match the stored report.");
+  }
   return report;
 }
 

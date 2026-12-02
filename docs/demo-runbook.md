@@ -1,19 +1,24 @@
 # Nirbhaya Sentinel demo runbook
 
-Target length: 12–15 minutes. Keep the story focused on one incident and one
-engineering outcome.
+Target length: 12–15 minutes. Account setup, ticket creation, and authentication
+are preflight work. The live story is one occurrence, two approval gates, and an
+independent review.
+
+Use `KAN-1` while rehearsing on `demo/rehearsal`. Use `KAN-2` on Friday from the
+untouched `demo/interview` worktree. The commands are the same apart from the
+issue key.
 
 ## Before the call
 
-- Open this repository in Grok Build.
+- Open the interview worktree in Grok Build. Do not open the rehearsal worktree.
 - Approve the project-level `nirbhaya-jira` MCP server before screen sharing.
-- Set `CURSOR_API_KEY` in `.env`; never show the file or key.
-- Connect the repository to GitHub and install/enable BugBot for that repository.
-- Create a demo branch from the intentionally vulnerable `main`.
-- Confirm `npm run sentinel:jira-demo` can start the local Jira MCP server.
-- Confirm the starting test result is exactly two idempotency contract failures.
-- Keep a pre-created fallback branch/PR available in case network access fails.
+- Confirm Atlassian OAuth works. If it does not, use the local fixture and say so.
+- Keep `CURSOR_API_KEY` in `.env`. Never show the file or key.
+- Confirm GitHub, Actions, and Bugbot are connected to this repository.
+- Confirm `npm test` fails exactly the two idempotency contract tests.
+- Keep the draft fallback pull request URL in the operator checklist.
 - Increase editor and terminal font size and close unrelated tabs.
+- Clear the terminal and confirm `reports/` is empty in the interview worktree.
 
 ## 1. Discover and orient (2 minutes)
 
@@ -23,23 +28,20 @@ session?”
 
 For a low-familiarity audience, orient left to right:
 
-1. Left: workspaces/repositories and prior agent conversations.
+1. Left: workspaces, repositories, and prior agent conversations.
 2. Center: the agent conversation, where planning and building stay visible.
 3. Right: repository files, terminal, browser, and Canvas.
 
 Mention that Grok Build is model-neutral. Pick a high-reasoning model for root
-cause analysis, then optionally switch models later to demonstrate choice. Do
-not spend more than two minutes on product orientation.
+cause analysis. Do not spend more than two minutes on product orientation.
 
 ## 2. Understand the repository (1 minute)
 
 Start a fresh chat in Ask mode:
 
 > Explain this repository to a new engineer. Cover the commerce path, Sentinel
-> incident workflow, Jira MCP integration, and the two human approval gates.
-> Do not modify files.
-
-Optional: ask for a Canvas architecture view only if time permits.
+> incident workflow, live and fallback Jira sources, and the two human approval
+> gates. Do not modify files.
 
 ## 3. Triage Jira (2 minutes)
 
@@ -47,84 +49,105 @@ Invoke:
 
 > /triage-jira
 
-The queue should put critical `PAY-1042` first, ahead of `ORD-886` and
-`CAT-317`. Select `PAY-1042` and emphasize that Jira supplies symptoms and
-acceptance criteria, not the root cause.
+Say whether the queue came from live Jira or the local fixture. The open queue
+should show critical `KAN-2` first when it is still unresolved. Select `KAN-2`
+on Friday, or `KAN-1` during rehearsal. Emphasize that Jira supplies symptoms
+and acceptance criteria, not the root cause.
 
 Call out the primitive:
 
 - The project rule is an always-on limiter for safety and approvals.
 - The skill is an additive, reusable procedure that standardizes Jira triage.
-- MCP is the read-only connection to the simulated external system.
+- MCP is the read-only connection to Jira. The local server is the fallback.
 
 ## 4. Debug and plan (3 minutes)
 
-Switch to Debug mode if it is available:
+Switch to Debug mode:
 
-> Debug PAY-1042. Reproduce the reported behavior, identify the root cause from
+> Debug KAN-2. Reproduce the reported behavior, identify the root cause from
 > repository evidence, distinguish eventId from deliveryId, and do not modify
 > any files.
 
-Expected root cause: `processPaymentConfirmed` checks
-`processedDeliveryIds`, but provider redelivery changes `deliveryId` while
-keeping `eventId` stable. The second delivery therefore reserves inventory
-again.
+Expected root cause, established from the handler rather than from the ticket:
+`processPaymentConfirmed` checks `processedDeliveryIds`, but provider redelivery
+changes `deliveryId` while keeping `eventId` stable. The second delivery
+therefore reserves inventory again.
 
 Then switch to Plan mode:
 
-> Plan the smallest safe fix for PAY-1042. Preserve same-delivery replay and
-> conflicting-payment behavior. Do not modify tests. Include verification and
-> rollback steps.
+> Plan the smallest safe fix for KAN-2. Preserve same-delivery replay and
+> conflicting-payment behavior. Do not modify tests. Include verification,
+> rollback, and the two approval boundaries.
 
-Pause on the plan and ask the audience whether the evidence and scope are
-sufficient.
+Pause and ask whether the evidence and scope are sufficient.
 
-## 5. Build through the safety gates (3 minutes)
+## 5. Build through the safety gates (4 minutes)
 
-Run the existing Sentinel flow rather than asking an unrestricted agent to edit
-the repository:
+Run Sentinel rather than asking an unrestricted agent to edit the repository.
+Replace the incident id with the id printed by reproduce. On Friday the issue
+is `KAN-2`; in rehearsal it is `KAN-1`.
 
-1. Reproduce and create the incident report.
-2. Investigate with read-only tools and Jira MCP.
-3. Generate a remediation proposal.
-4. Record operator attribution for isolated remediation approval.
-5. Remediate in the temporary workspace and inspect the validated patch.
-6. Record a separate apply approval.
-7. Apply the patch and run the trusted tests independently.
+```bash
+npm run sentinel:reproduce
+export INCIDENT_ID="inc_<generated-id>"
+npm run sentinel:investigate -- --incident "$INCIDENT_ID" --issue KAN-2
+npm run sentinel:propose -- --incident "$INCIDENT_ID"
+```
 
-Explain that operator attribution is recorded but is not authenticated identity.
-The key differentiator is that the agent cannot silently cross either approval
-boundary or rewrite tests.
+Read the proposal. If you approve isolated remediation, record gate 1:
 
-## 6. PR and always-on review (2 minutes)
+```bash
+npm run sentinel:approve-remediation -- \
+  --incident "$INCIDENT_ID" \
+  --approver "Shruthi Thyagarajan"
+npm run sentinel:remediate -- --incident "$INCIDENT_ID"
+```
+
+Inspect the validated patch. The approver string is recorded attribution, not
+authenticated identity. Only after you approve that exact patch, record gate 2:
+
+```bash
+npm run sentinel:approve-apply -- \
+  --incident "$INCIDENT_ID" \
+  --approver "Shruthi Thyagarajan"
+npm run sentinel:apply -- --incident "$INCIDENT_ID"
+npm test
+```
+
+Explain that the agent cannot cross either approval boundary or rewrite the
+trusted tests. The tests run outside the remediation agent.
+
+## 6. Pull request and review (2 minutes)
 
 Ask the agent:
 
-> Create a focused commit for the PAY-1042 fix, push this demo branch, and open
-> a pull request. Summarize the root cause, safety gates, and test evidence.
+> Create a focused commit for the KAN-2 fix, push this demo branch, and open a
+> pull request. Summarize the root cause, the two safety gates, and the test
+> evidence. Do not merge it.
 
-Open the PR in GitHub and show:
+Open the pull request and show the handler diff, the trusted-test check, and
+Bugbot’s review. Bugbot is reviewing the change Sentinel authored. Do not say
+Bugbot independently solved the incident.
 
-- the single-handler diff
-- green contract tests
-- BugBot’s event-triggered review
-
-Do not claim the work is finished merely because the local agent says so. The PR,
-CI, and review are the engineering handoff.
-
-## Optional live extension
-
-Only if at least two minutes remain, show how repeated prompting becomes a
-skill. Ask the built-in skill creator to generate a project skill that formats
-incident handoffs from Jira, investigation findings, and verification evidence.
-Do not edit or replace the prebuilt `triage-jira` skill during the main flow.
+If Bugbot offers an Autofix, route that patch through the same validation and
+approval policy before applying it. Skip Autofix when time is short.
 
 ## Recovery
 
-- Jira MCP failure: show the seeded queue in `src/sentinel/jira/fixture.ts` and
-  continue with `PAY-1042`.
-- SDK/network failure: use the pre-generated report or fallback branch and
-  clearly label it as a fallback.
-- PR/BugBot delay: open the pre-created fallback PR.
-- Time pressure: skip Canvas and live skill creation; retain triage, debug,
-  approval gates, tests, and PR review.
+- Live Jira fails: say so, continue with `/triage-jira` on the local fixture,
+  and select the same occurrence.
+- SDK or network fails during investigate or remediate: open the draft fallback
+  pull request and label it as prepared fallback evidence.
+- The patch is wrong: stop before gate 2. Drop the rehearsal worktree and
+  recreate it from `demo/vulnerable-baseline`. Do not paste the repaired handler
+  over the interview worktree.
+- Pull request or Bugbot is slow: open the draft fallback pull request.
+- Time pressure: skip Canvas and live skill creation. Keep triage, debug, both
+  gates, tests, and the review.
+
+## After rehearsal only
+
+Move live `KAN-1` to Done and update the local fixture status for `KAN-1` in a
+follow-up commit if you want the Friday fallback queue to match. Leave `KAN-2`
+in To Do. Do not merge the rehearsal pull request. Do not change
+`demo/interview`.

@@ -4,9 +4,11 @@ import type { InvestigationFinding } from "../agent/finding.js";
 import type { InvestigationReport } from "../report/investigation-report.js";
 import { writeJsonAtomic } from "../report/atomic-write.js";
 import { canonicalJson, hashRepositoryState, sha256 } from "../report/hash.js";
-import type { IncidentReport } from "../report/incident-report.js";
+import { hashIncidentConclusion, type IncidentReport } from "../report/incident-report.js";
 import { assertIncidentId } from "../report/load-incident.js";
 import { REMEDIATION_WRITE_ALLOWLIST } from "./scope.js";
+
+export { hashIncidentConclusion };
 
 export interface RemediationProposal {
   readonly incidentId: string;
@@ -29,20 +31,6 @@ export interface RemediationProposal {
 
 export function hashInvestigationFindings(findings: InvestigationFinding): string {
   return sha256(canonicalJson(findings));
-}
-
-export function hashIncidentConclusion(incident: IncidentReport): string {
-  return sha256(
-    canonicalJson({
-      severity: incident.severity,
-      summary: incident.summary,
-      affectedBrands: incident.affectedBrands,
-      affectedOrders: incident.affectedOrders,
-      observedInventoryChanges: incident.observedInventoryChanges,
-      expected: incident.expected,
-      actual: incident.actual,
-    }),
-  );
 }
 
 export function buildRemediationProposal(input: {
@@ -97,12 +85,95 @@ export function loadRemediationProposal(
 ): RemediationProposal {
   assertIncidentId(incidentId);
   const target = proposalPath(reportsDir, incidentId);
-  const parsed = JSON.parse(readFileSync(target, "utf8")) as RemediationProposal;
-  if (parsed.incidentId !== incidentId) {
-    throw new Error(`Proposal incident id ${parsed.incidentId} does not match ${incidentId}.`);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(target, "utf8"));
+  } catch (error) {
+    if (isErrno(error, "ENOENT")) {
+      throw new Error(`Remediation proposal not found: ${target}`);
+    }
+    throw new Error(`Remediation proposal is not valid JSON: ${target}`);
   }
-  if (parsed.status !== "awaiting_remediation_approval") {
+  if (!isRecord(parsed)) {
+    throw new Error("Remediation proposal must be a JSON object.");
+  }
+  if (parsed["incidentId"] !== incidentId) {
+    throw new Error(`Proposal incident id ${String(parsed["incidentId"])} does not match ${incidentId}.`);
+  }
+  if (parsed["status"] !== "awaiting_remediation_approval") {
     throw new Error("Remediation proposal is not awaiting approval.");
   }
-  return parsed;
+  const proposalHash = requiredHash(parsed, "proposalHash");
+  const body = {
+    incidentId,
+    proposedAt: requiredString(parsed, "proposedAt"),
+    status: "awaiting_remediation_approval" as const,
+    investigationRunId: requiredString(parsed, "investigationRunId"),
+    investigationAgentId: requiredString(parsed, "investigationAgentId"),
+    incidentConclusionHash: requiredHash(parsed, "incidentConclusionHash"),
+    investigationConclusionHash: requiredHash(parsed, "investigationConclusionHash"),
+    repoStateHash: requiredHash(parsed, "repoStateHash"),
+    repoStateFiles: requiredStringList(parsed, "repoStateFiles"),
+    allowedWritePaths: requiredStringList(parsed, "allowedWritePaths"),
+    summary: requiredSummary(parsed),
+  };
+  const recomputed = sha256(canonicalJson(body));
+  if (recomputed !== proposalHash) {
+    throw new Error("Proposal hash does not match proposal contents. Proposal may have been modified.");
+  }
+  if (
+    body.allowedWritePaths.length !== REMEDIATION_WRITE_ALLOWLIST.length ||
+    body.allowedWritePaths.some((entry, index) => entry !== REMEDIATION_WRITE_ALLOWLIST[index])
+  ) {
+    throw new Error("Proposal write allowlist does not match the remediation scope.");
+  }
+  return {
+    ...body,
+    allowedWritePaths: REMEDIATION_WRITE_ALLOWLIST,
+    proposalHash,
+  };
+}
+
+function requiredSummary(record: Record<string, unknown>): RemediationProposal["summary"] {
+  const summary = record["summary"];
+  if (!isRecord(summary)) {
+    throw new Error("Proposal summary must be an object.");
+  }
+  return {
+    rootCause: requiredString(summary, "rootCause"),
+    recommendedFix: requiredString(summary, "recommendedFix"),
+    proposedVerificationTests: requiredStringList(summary, "proposedVerificationTests"),
+  };
+}
+
+function requiredHash(record: Record<string, unknown>, key: string): string {
+  const value = requiredString(record, key);
+  if (!/^[0-9a-f]{64}$/.test(value)) {
+    throw new Error(`${key} must be a SHA-256 hex digest.`);
+  }
+  return value;
+}
+
+function requiredStringList(record: Record<string, unknown>, key: string): string[] {
+  const value = record[key];
+  if (!Array.isArray(value) || value.length === 0 || value.some((entry) => typeof entry !== "string")) {
+    throw new Error(`${key} must be a non-empty list of strings.`);
+  }
+  return value as string[];
+}
+
+function requiredString(record: Record<string, unknown>, key: string): string {
+  const value = record[key];
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new Error(`${key} must be a non-empty string.`);
+  }
+  return value;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isErrno(error: unknown, code: string): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === code;
 }

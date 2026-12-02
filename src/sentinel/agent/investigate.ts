@@ -1,8 +1,8 @@
 import { CursorAgentError, type McpServerConfig } from "@cursor/sdk";
 import type { IncidentReport } from "../report/incident-report.js";
 import { writeInvestigationReport, type InvestigationReport } from "../report/investigation-report.js";
+import { getIssue, JiraLookupError } from "../jira/lookup.js";
 import {
-  INVESTIGATION_JIRA_ISSUE_KEY,
   JIRA_MCP_SERVER_NAME,
   JIRA_MCP_TOOL_NAME,
   investigationMcpServers,
@@ -62,6 +62,7 @@ export async function investigateIncident(input: {
   readonly reportsDir: string;
   readonly repoRoot: string;
   readonly apiKey: string | undefined;
+  readonly jiraIssueKey: string;
   readonly investigatedAt: Date;
   readonly createSession: InvestigationSessionFactory;
   readonly onProgress: (line: string) => void;
@@ -72,6 +73,13 @@ export async function investigateIncident(input: {
       "CURSOR_API_KEY is not set. The investigation was not started.",
       1,
     );
+  }
+  let jiraIssueKey: string;
+  try {
+    jiraIssueKey = getIssue(input.jiraIssueKey).key;
+  } catch (error) {
+    const message = error instanceof JiraLookupError ? error.message : "Jira issue lookup failed.";
+    throw new InvestigationError(`${message} The investigation was not started.`, 1);
   }
 
   const sessionOptions: InvestigationSessionOptions = {
@@ -96,7 +104,7 @@ export async function investigateIncident(input: {
   }
 
   try {
-    const run = await session.send(investigationPrompt(input.report));
+    const run = await session.send(investigationPrompt(input.report, jiraIssueKey));
     input.onProgress(`run ${run.id}`);
     let assistantText = "";
     for await (const event of run.stream()) {
@@ -125,9 +133,9 @@ export async function investigateIncident(input: {
           : "The investigation result could not be read.";
       throw new InvestigationError(`${message} No investigation report was written.`, 1);
     }
-    if (findings.jiraIssueKey !== INVESTIGATION_JIRA_ISSUE_KEY) {
+    if (findings.jiraIssueKey !== jiraIssueKey) {
       throw new InvestigationError(
-        `Investigation named Jira issue ${findings.jiraIssueKey}, expected ${INVESTIGATION_JIRA_ISSUE_KEY}.`,
+        `Investigation named Jira issue ${findings.jiraIssueKey}, expected ${jiraIssueKey}.`,
         1,
       );
     }
@@ -139,7 +147,7 @@ export async function investigateIncident(input: {
       model: INVESTIGATION_MODEL_ID,
       allowedTools: INVESTIGATION_TOOLS,
       jira: {
-        issueKey: INVESTIGATION_JIRA_ISSUE_KEY,
+        issueKey: jiraIssueKey,
         mcpServer: JIRA_MCP_SERVER_NAME,
         tool: JIRA_MCP_TOOL_NAME,
       },
