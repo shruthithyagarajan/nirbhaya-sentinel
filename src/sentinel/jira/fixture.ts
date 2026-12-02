@@ -12,16 +12,16 @@ export interface JiraIssue {
   readonly acceptanceCriteria: readonly string[];
 }
 
-/** Interview occurrence. This remains open until the live demo. */
+/** Open production incident. */
 export const INTERVIEW_INCIDENT: JiraIssue = {
   key: "KAN-2",
   project: "KAN",
-  title: "Paid orders reserve inventory twice after provider retry — interview occurrence",
+  title: "Paid orders reserve inventory twice after provider retry",
   status: "To Do",
   priority: "Highest",
   assignee: "Unassigned",
   updatedAt: "2026-12-02T05:36:08.415+08:00",
-  labels: ["interview-occurrence", "inventory", "multi-brand", "payments", "production-incident", "shared-commerce"],
+  labels: ["inventory", "multi-brand", "payments", "production-incident", "shared-commerce"],
   description:
     "Paid one-unit orders for Studio apparel, Adorn jewelry, and Atelier handbags produce " +
     "unexpected additional inventory reservations after payment-provider retries.",
@@ -41,16 +41,16 @@ export const INTERVIEW_INCIDENT: JiraIssue = {
   ],
 };
 
-/** Rehearsal occurrence of the same symptom, retained as a completed record. */
+/** Earlier occurrence of the same symptom, retained as a completed record. */
 export const REHEARSAL_INCIDENT: JiraIssue = {
   key: "KAN-1",
   project: "KAN",
-  title: "Duplicate stock reservations after payment retry across three brands — rehearsal occurrence",
+  title: "Duplicate stock reservations after payment retry across three brands",
   status: "To Do",
   priority: "Highest",
   assignee: "Unassigned",
   updatedAt: "2026-12-02T05:36:08.237+08:00",
-  labels: ["inventory", "multi-brand", "payments", "production-incident", "rehearsal-occurrence", "shared-commerce"],
+  labels: ["inventory", "multi-brand", "payments", "production-incident", "shared-commerce"],
   description:
     "Paid one-unit orders for a Studio apparel item, an Adorn jewelry item, and an Atelier " +
     "handbag each show two inventory reservations after a payment-provider retry.",

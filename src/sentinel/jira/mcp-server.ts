@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getIssue, JiraLookupError, listOpenIssues } from "./lookup.js";
 
 /**
- * Local stdio MCP server for simulated Nirbhaya Jira. Exposes get_issue only.
+ * Local stdio MCP server for Nirbhaya Jira. Exposes get_issue only.
  * Logs go to stderr so stdout stays the protocol channel.
  */
 export function createJiraMcpServer(): McpServer {
@@ -20,7 +20,7 @@ export function createJiraMcpServer(): McpServer {
     {
       title: "List open Jira issues",
       description:
-        "List simulated open Nirbhaya Jira issues in priority order. Read-only. " +
+        "List open Nirbhaya Jira issues in priority order. Read-only. " +
         "Use this to triage the current engineering queue before selecting an issue.",
       inputSchema: {},
       annotations: {
@@ -44,7 +44,7 @@ export function createJiraMcpServer(): McpServer {
     {
       title: "Get Jira issue",
       description:
-        "Retrieve a simulated Nirbhaya Jira issue by key. Read-only. " +
+        "Retrieve a Nirbhaya Jira issue by key. Read-only. " +
         "Does not create, update, delete, transition, or comment on issues.",
       inputSchema: {
         issueKey: z

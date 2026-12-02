@@ -16,7 +16,7 @@ const transport = new StdioClientTransport({
   cwd: config.cwd ?? repoRoot,
   env: process.env as Record<string, string>,
 });
-const client = new Client({ name: "nirbhaya-jira-demo", version: "1.0.0" });
+const client = new Client({ name: "nirbhaya-jira", version: "1.0.0" });
 
 try {
   await client.connect(transport);

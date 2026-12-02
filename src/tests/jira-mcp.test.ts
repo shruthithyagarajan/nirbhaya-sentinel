@@ -16,7 +16,7 @@ import { createJiraMcpServer } from "../sentinel/jira/mcp-server.js";
 
 const repoRoot = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
-describe("simulated Jira lookup", () => {
+describe("Jira lookup", () => {
   it("returns KAN-2 from the local fixture", () => {
     expect(getIssue("kan-2")).toEqual(INTERVIEW_INCIDENT);
     expect(getIssue(INVESTIGATION_JIRA_ISSUE_KEY).title).toContain(
@@ -80,7 +80,7 @@ describe("Jira MCP configuration", () => {
 
   it("registers the read-only Jira MCP server", () => {
     const server = createJiraMcpServer();
-    // The high-level McpServer stores tools privately; exercise lookup instead of
+    // The high-level McpServer stores tools privately; call lookup instead of
     // connecting a transport in this unit test, and prove the server factory works.
     expect(server).toBeTruthy();
     expect(getIssue("KAN-2").key).toBe("KAN-2");

@@ -16,7 +16,7 @@ Structured Sentinel incident report:
 ${JSON.stringify(report, null, 2)}
 
 Required workflow:
-1. Call the MCP tool ${JIRA_MCP_TOOL_NAME} on the ${JIRA_MCP_SERVER_NAME} server with issueKey "${jiraIssueKey}". Retrieve the simulated Jira ticket before drawing conclusions.
+1. Call the MCP tool ${JIRA_MCP_TOOL_NAME} on the ${JIRA_MCP_SERVER_NAME} server with issueKey "${jiraIssueKey}". Retrieve the Jira ticket before drawing conclusions.
 2. Inspect the commerce source under src/commerce, especially the payment confirmation handler and store.
 3. Correlate the ticket's initial observations with the Sentinel incident report and the source code.
 4. Distinguish the stable business event identifier (eventId) from the delivery-specific identifier (deliveryId).

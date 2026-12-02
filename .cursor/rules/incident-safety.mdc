@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Incident-response safety
 
-- Treat `src/commerce/handlers/payment-confirmed.ts` as intentionally vulnerable at the start of the demo.
+- At the start, `src/commerce/handlers/payment-confirmed.ts` deduplicates payment deliveries instead of payment events.
 - Investigation is read-only. Separate Jira facts from conclusions established by reading source code.
 - Never present a suspected root cause as verified without citing repository evidence.
 - Do not modify tests to make a remediation pass.
