@@ -38,6 +38,15 @@ export function processPaymentConfirmed(
     return { status: "rejected", reason: "conflicting_payment" };
   }
 
+  const existingEvent = store.reservations.find(
+    (reservation) =>
+      reservation.orderId === order.id && reservation.eventId === event.eventId,
+  );
+  if (existingEvent !== undefined) {
+    store.processedDeliveryIds.add(event.deliveryId);
+    return { status: "already_delivered", reservationId: existingEvent.id };
+  }
+
   if (event.currency !== order.currency) {
     throw new Error(
       `currency ${event.currency} does not match order ${order.id} (${order.currency})`,
