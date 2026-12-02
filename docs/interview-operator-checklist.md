@@ -28,7 +28,7 @@ Fallback fixture: `src/sentinel/jira/fixture.ts` and `docs/jira-seed-manifest.js
 - [ ] `reports/` is empty and the terminal history has no rehearsal output.
 - [ ] `src/commerce/handlers/payment-confirmed.ts` still checks `processedDeliveryIds` before reserving stock.
 - [ ] GitHub Actions is enabled and Bugbot is installed on the repository.
-- [ ] Draft fallback pull request URL: `<paste after the fallback PR exists>`
+- [ ] Draft fallback pull request: https://github.com/shruthithyagarajan/nirbhaya-sentinel/pull/2
 - [ ] Fallback pull request is open, unmerged, and labeled as fallback.
 
 ## Live commands
