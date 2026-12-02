@@ -5,7 +5,6 @@
     "type": "team-managed Kanban",
     "url": "https://shruthisworkspace-12043216.atlassian.net/jira/software/projects/KAN"
   },
-  "labels": ["nirbhaya-demo", "fictional-data"],
   "issues": [
     {
       "role": "rehearsal-incident",
@@ -14,7 +13,7 @@
       "summary": "Duplicate stock reservations after payment retry across three brands — rehearsal occurrence",
       "issueType": "Bug",
       "priority": "Highest",
-      "statusAfterSeeding": "To Do",
+      "status": "To Do",
       "statusAfterRehearsal": "Done",
       "labels": ["production-incident", "payments", "inventory", "shared-commerce", "multi-brand", "rehearsal-occurrence"]
     },
@@ -25,7 +24,7 @@
       "summary": "Paid orders reserve inventory twice after provider retry — interview occurrence",
       "issueType": "Bug",
       "priority": "Highest",
-      "statusAfterSeeding": "To Do",
+      "status": "To Do",
       "labels": ["production-incident", "payments", "inventory", "shared-commerce", "multi-brand", "interview-occurrence"]
     },
     {
@@ -35,7 +34,7 @@
       "summary": "UK refund remains pending in ERP after gateway acknowledgement",
       "issueType": "Bug",
       "priority": "High",
-      "statusAfterSeeding": "To Do",
+      "status": "Done",
       "labels": ["payments", "refunds", "finance", "erp", "uk", "reconciliation"]
     },
     {
@@ -45,7 +44,7 @@
       "summary": "India checkout address-validation retries delay order creation",
       "issueType": "Bug",
       "priority": "High",
-      "statusAfterSeeding": "To Do",
+      "status": "In Review",
       "labels": ["checkout", "commerce", "oms", "customer-experience", "india", "provider-retry"]
     },
     {
@@ -55,7 +54,7 @@
       "summary": "Atelier leather-goods shipment status delayed after UAE carrier handoff",
       "issueType": "Bug",
       "priority": "Medium",
-      "statusAfterSeeding": "To Do",
+      "status": "In Progress",
       "labels": ["atelier", "handbags", "leather-goods", "fulfillment", "carrier", "uae"]
     },
     {
@@ -65,7 +64,7 @@
       "summary": "Atelier handbag availability update delayed after warehouse allocation",
       "issueType": "Bug",
       "priority": "Medium",
-      "statusAfterSeeding": "To Do",
+      "status": "In Progress",
       "labels": ["atelier", "handbags", "inventory", "fulfillment", "oms", "uae"]
     },
     {
@@ -75,7 +74,7 @@
       "summary": "Studio seasonal apparel imagery missing from UK storefront variants",
       "issueType": "Bug",
       "priority": "Low",
-      "statusAfterSeeding": "To Do",
+      "status": "In Review",
       "labels": ["studio", "apparel", "catalog", "merchandising", "storefront", "uk"]
     },
     {
@@ -85,8 +84,128 @@
       "summary": "Adorn gemstone and material filters stale after India catalog publish",
       "issueType": "Bug",
       "priority": "Low",
-      "statusAfterSeeding": "To Do",
+      "status": "Done",
       "labels": ["adorn", "jewelry", "catalog", "search", "merchandising", "india"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-9",
+      "localFallbackKey": "KAN-9",
+      "summary": "Reconcile UK payment settlement exports with ERP journal totals",
+      "issueType": "Task",
+      "priority": "Medium",
+      "status": "Done",
+      "labels": ["erp", "finance", "payments", "reconciliation", "reporting", "uk"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-10",
+      "localFallbackKey": "KAN-10",
+      "summary": "US checkout tax total recalculates incorrectly after promotion removal",
+      "issueType": "Bug",
+      "priority": "High",
+      "status": "In Progress",
+      "labels": ["checkout", "pricing", "promotions", "tax", "us"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-11",
+      "localFallbackKey": "KAN-11",
+      "summary": "Add market-specific delivery promise messaging to brand storefronts",
+      "issueType": "Story",
+      "priority": "Low",
+      "status": "In Progress",
+      "labels": ["customer-experience", "fulfillment", "localization", "multi-brand", "storefront"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-12",
+      "localFallbackKey": "KAN-12",
+      "summary": "Adorn high-value jewelry order skips manual fraud-review threshold",
+      "issueType": "Bug",
+      "priority": "High",
+      "status": "In Review",
+      "labels": ["adorn", "fraud", "jewelry", "payments", "risk", "us"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-13",
+      "localFallbackKey": "KAN-13",
+      "summary": "Add cross-brand order lookup to customer-service CRM",
+      "issueType": "Story",
+      "priority": "Medium",
+      "status": "In Progress",
+      "labels": ["crm", "customer-data", "customer-support", "multi-brand", "orders"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-14",
+      "localFallbackKey": "KAN-14",
+      "summary": "Studio size availability cache stale during seasonal collection launch",
+      "issueType": "Bug",
+      "priority": "Medium",
+      "status": "In Progress",
+      "labels": ["apparel", "cache", "inventory", "merchandising", "storefront", "studio"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-15",
+      "localFallbackKey": "KAN-15",
+      "summary": "Standardize carrier tracking event names across UK and UAE integrations",
+      "issueType": "Task",
+      "priority": "Low",
+      "status": "Done",
+      "labels": ["carrier", "fulfillment", "integrations", "oms", "uae", "uk"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-16",
+      "localFallbackKey": "KAN-16",
+      "summary": "Add payment-to-order reconciliation dashboard for finance operations",
+      "issueType": "Story",
+      "priority": "Medium",
+      "status": "To Do",
+      "labels": ["erp", "finance", "orders", "payments", "reporting"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-17",
+      "localFallbackKey": "KAN-17",
+      "summary": "UAE order cancellation releases Atelier allocation after excessive delay",
+      "issueType": "Bug",
+      "priority": "Medium",
+      "status": "To Do",
+      "labels": ["atelier", "cancellation", "fulfillment", "inventory", "oms", "uae"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-18",
+      "localFallbackKey": "KAN-18",
+      "summary": "Guest checkout conversion creates duplicate CRM customer profile",
+      "issueType": "Bug",
+      "priority": "High",
+      "status": "Done",
+      "labels": ["checkout", "crm", "customer-data", "identity", "multi-brand"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-19",
+      "localFallbackKey": "KAN-19",
+      "summary": "Rotate payment webhook signing secret across storefront environments",
+      "issueType": "Task",
+      "priority": "Medium",
+      "status": "In Review",
+      "labels": ["payments", "platform", "security", "webhook"]
+    },
+    {
+      "role": "operational-backlog",
+      "liveKey": "KAN-20",
+      "localFallbackKey": "KAN-20",
+      "summary": "ERP currency conversion rounds India settlement variance incorrectly",
+      "issueType": "Bug",
+      "priority": "High",
+      "status": "To Do",
+      "labels": ["erp", "finance", "india", "payments", "reconciliation"]
     }
   ]
 }

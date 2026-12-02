@@ -7,7 +7,7 @@ disable-model-invocation: true
 # Triage Nirbhaya Jira
 
 1. Try the authenticated Atlassian MCP first. Search Jira with JQL:
-   `labels = "nirbhaya-demo" AND statusCategory != Done ORDER BY priority DESC, updated DESC`.
+   `project = KAN AND statusCategory != Done ORDER BY priority DESC, updated DESC`.
    Request key, summary, priority, status, assignee, labels, description, and updated.
 2. If the Atlassian MCP is unavailable because of authentication, network, site, or
    permission failure, call `list_open_issues` on the local `nirbhaya-jira` MCP server.
