@@ -2,11 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parseInvestigationFinding, type InvestigationFinding } from "../agent/finding.js";
 import { INVESTIGATION_MODEL_ID, INVESTIGATION_TOOLS } from "../agent/read-only.js";
-import {
-  INVESTIGATION_JIRA_ISSUE_KEY,
-  JIRA_MCP_SERVER_NAME,
-  JIRA_MCP_TOOL_NAME,
-} from "../jira/mcp-config.js";
+import { JIRA_MCP_SERVER_NAME, JIRA_MCP_TOOL_NAME } from "../jira/mcp-config.js";
+import { getIssue, JiraLookupError } from "../jira/lookup.js";
 import type { InvestigationReport } from "./investigation-report.js";
 import { assertIncidentId } from "./load-incident.js";
 
@@ -69,8 +66,12 @@ function validateInvestigationReport(
     throw new Error("Investigation allowedTools do not match the read-only allowlist.");
   }
   const jira = requiredRecord(value, "jira");
-  if (jira["issueKey"] !== INVESTIGATION_JIRA_ISSUE_KEY) {
-    throw new Error(`Investigation jira.issueKey must be ${INVESTIGATION_JIRA_ISSUE_KEY}.`);
+  const issueKey = requiredString(jira, "issueKey");
+  try {
+    getIssue(issueKey);
+  } catch (error) {
+    const message = error instanceof JiraLookupError ? error.message : "Jira issue lookup failed.";
+    throw new Error(`Investigation jira.issueKey is not a seeded issue: ${message}`);
   }
   if (jira["mcpServer"] !== JIRA_MCP_SERVER_NAME || jira["tool"] !== JIRA_MCP_TOOL_NAME) {
     throw new Error("Investigation jira MCP reference is invalid.");
@@ -79,6 +80,11 @@ function validateInvestigationReport(
     JSON.stringify(value["findings"]),
     expectedId,
   ) as InvestigationFinding;
+  if (findings.jiraIssueKey !== issueKey) {
+    throw new Error(
+      `Investigation findings name ${findings.jiraIssueKey}, but the report records ${issueKey}.`,
+    );
+  }
 
   return {
     incidentId,
@@ -88,7 +94,7 @@ function validateInvestigationReport(
     model: INVESTIGATION_MODEL_ID,
     allowedTools: INVESTIGATION_TOOLS,
     jira: {
-      issueKey: INVESTIGATION_JIRA_ISSUE_KEY,
+      issueKey,
       mcpServer: JIRA_MCP_SERVER_NAME,
       tool: JIRA_MCP_TOOL_NAME,
     },

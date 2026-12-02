@@ -49,7 +49,7 @@ export function createJiraMcpServer(): McpServer {
       inputSchema: {
         issueKey: z
           .string()
-          .describe("Jira issue key, for example PAY-1042"),
+          .describe("Jira issue key, for example KAN-1 or KAN-2"),
       },
       annotations: {
         readOnlyHint: true,

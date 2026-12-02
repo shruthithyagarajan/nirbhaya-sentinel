@@ -15,20 +15,21 @@ import {
 } from "../sentinel/agent/investigate.js";
 import { investigationPrompt } from "../sentinel/agent/prompt.js";
 import { INVESTIGATION_TOOLS } from "../sentinel/agent/read-only.js";
-import { PAY_1042 } from "../sentinel/jira/fixture.js";
 import {
-  INVESTIGATION_JIRA_ISSUE_KEY,
-  JIRA_MCP_SERVER_NAME,
-  investigationMcpServers,
-} from "../sentinel/jira/mcp-config.js";
-import type { IncidentReport } from "../sentinel/report/incident-report.js";
+  INTERVIEW_ISSUE_KEY,
+  KAN_1,
+  KAN_2,
+  REHEARSAL_ISSUE_KEY,
+} from "../sentinel/jira/fixture.js";
+import { JIRA_MCP_SERVER_NAME, investigationMcpServers } from "../sentinel/jira/mcp-config.js";
+import { hashIncidentConclusion, type IncidentReport } from "../sentinel/report/incident-report.js";
 import { loadIncidentReport } from "../sentinel/report/load-incident.js";
 
 const repoRoot = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const incidentId = "inc_976a400f-4b58-42eb-8753-2fde54a42f21";
 
 function sampleIncident(): IncidentReport {
-  return {
+  const incident: IncidentReport = {
     incidentId,
     detectedAt: "2026-11-30T17:00:50.848Z",
     status: "detected",
@@ -71,21 +72,25 @@ function sampleIncident(): IncidentReport {
     repoStateHash: "b".repeat(64),
     repoStateFiles: ["src/commerce/handlers/payment-confirmed.ts"],
   };
+  return {
+    ...incident,
+    conclusionHash: hashIncidentConclusion(incident),
+  };
 }
 
-function findingJson(id = incidentId): string {
+function findingJson(id = incidentId, issue = KAN_1): string {
   return JSON.stringify({
     incidentId: id,
-    jiraIssueKey: INVESTIGATION_JIRA_ISSUE_KEY,
-    jiraTitle: PAY_1042.title,
+    jiraIssueKey: issue.key,
+    jiraTitle: issue.title,
     jiraContext: {
-      project: PAY_1042.project,
-      status: PAY_1042.status,
-      priority: PAY_1042.priority,
-      assignee: PAY_1042.assignee,
-      description: PAY_1042.description,
-      initialObservations: PAY_1042.initialObservations,
-      acceptanceCriteria: PAY_1042.acceptanceCriteria,
+      project: issue.project,
+      status: issue.status,
+      priority: issue.priority,
+      assignee: issue.assignee,
+      description: issue.description,
+      initialObservations: issue.initialObservations,
+      acceptanceCriteria: issue.acceptanceCriteria,
     },
     jiraFacts: [
       "Payment provider reports successful payment.",
@@ -154,6 +159,22 @@ describe("incident report loading", () => {
     );
     expect(() => loadIncidentReport(reportsDir, incidentId)).toThrow(/does not match/);
   });
+
+  it("rejects a stored conclusion hash that does not match the report", () => {
+    const reportsDir = mkdtempSync(path.join(tmpdir(), "nirbhaya-incident-hash-"));
+    const incident = sampleIncident();
+    writeFileSync(
+      path.join(reportsDir, `${incidentId}.json`),
+      JSON.stringify({ ...incident, conclusionHash: "f".repeat(64) }),
+    );
+    expect(() => loadIncidentReport(reportsDir, incidentId)).toThrow(/conclusion hash/);
+
+    writeFileSync(
+      path.join(reportsDir, `${incidentId}.json`),
+      JSON.stringify({ ...incident, summary: "tampered summary" }),
+    );
+    expect(() => loadIncidentReport(reportsDir, incidentId)).toThrow(/conclusion hash/);
+  });
 });
 
 describe("investigation findings", () => {
@@ -161,20 +182,24 @@ describe("investigation findings", () => {
     const finding = parseInvestigationFinding(`Notes\n\`\`\`json\n${findingJson()}\n\`\`\``, incidentId);
     expect(finding).toMatchObject({
       incidentId,
-      jiraIssueKey: "PAY-1042",
-      jiraTitle: PAY_1042.title,
+      jiraIssueKey: REHEARSAL_ISSUE_KEY,
+      jiraTitle: KAN_1.title,
       confidence: "high",
     });
-    expect(finding.jiraContext.status).toBe("In Progress");
+    expect(finding.jiraContext.status).toBe("To Do");
     expect(finding.jiraFacts[0]).toContain("Payment provider");
     expect(finding.codeConclusions[0]).toContain("deliveryId");
     expect(() => parseInvestigationFinding("no json here", incidentId)).toThrow(/JSON object/);
   });
 
   it("requires the Jira MCP ticket before naming a root cause", () => {
-    const prompt = investigationPrompt(sampleIncident());
+    const prompt = investigationPrompt(sampleIncident(), REHEARSAL_ISSUE_KEY);
+    const interviewPrompt = investigationPrompt(sampleIncident(), INTERVIEW_ISSUE_KEY);
     expect(prompt).toContain(incidentId);
-    expect(prompt).toContain("PAY-1042");
+    expect(prompt).toContain(REHEARSAL_ISSUE_KEY);
+    expect(prompt).not.toContain(INTERVIEW_ISSUE_KEY);
+    expect(interviewPrompt).toContain(INTERVIEW_ISSUE_KEY);
+    expect(interviewPrompt).not.toContain(REHEARSAL_ISSUE_KEY);
     expect(prompt).toContain("get_issue");
     expect(prompt).toContain(JIRA_MCP_SERVER_NAME);
     expect(prompt).toContain("jiraFacts");
@@ -196,6 +221,7 @@ describe("read-only investigation with Jira MCP", () => {
       reportsDir,
       repoRoot,
       apiKey: "cursor_test",
+      jiraIssueKey: REHEARSAL_ISSUE_KEY,
       investigatedAt: new Date("2026-11-30T18:00:00.000Z"),
       onProgress: () => {},
       createSession: async (options) => {
@@ -237,11 +263,11 @@ describe("read-only investigation with Jira MCP", () => {
     ).toThrow(/MCP server/);
     expect(investigation.report.allowedTools).toEqual(["read", "grep", "glob", "ls", "mcp"]);
     expect(investigation.report.jira).toEqual({
-      issueKey: "PAY-1042",
+      issueKey: REHEARSAL_ISSUE_KEY,
       mcpServer: JIRA_MCP_SERVER_NAME,
       tool: "get_issue",
     });
-    expect(investigation.report.findings.jiraIssueKey).toBe("PAY-1042");
+    expect(investigation.report.findings.jiraIssueKey).toBe(REHEARSAL_ISSUE_KEY);
   });
 
   it("persists Jira context beside the unchanged incident report", async () => {
@@ -257,6 +283,7 @@ describe("read-only investigation with Jira MCP", () => {
       reportsDir,
       repoRoot,
       apiKey: "cursor_test",
+      jiraIssueKey: REHEARSAL_ISSUE_KEY,
       investigatedAt: new Date("2026-11-30T18:00:00.000Z"),
       onProgress: (line) => progress.push(line),
       createSession: async () => finishedSession(findingJson()),
@@ -272,10 +299,41 @@ describe("read-only investigation with Jira MCP", () => {
       `${incidentId}.investigation.json`,
       `${incidentId}.json`,
     ]);
-    expect(stored.jira.issueKey).toBe("PAY-1042");
-    expect(stored.findings.jiraTitle).toBe(PAY_1042.title);
+    expect(stored.jira.issueKey).toBe(REHEARSAL_ISSUE_KEY);
+    expect(stored.findings.jiraTitle).toBe(KAN_1.title);
     expect(stored.findings.jiraFacts.length).toBeGreaterThan(0);
     expect(progress.some((line) => line.includes("get_issue"))).toBe(true);
+  });
+
+  it("stores the selected interview issue without mixing it with the rehearsal issue", async () => {
+    const reportsDir = mkdtempSync(path.join(tmpdir(), "nirbhaya-kan-2-"));
+    const investigation = await investigateIncident({
+      report: sampleIncident(),
+      reportsDir,
+      repoRoot,
+      apiKey: "cursor_test",
+      jiraIssueKey: "kan-2",
+      investigatedAt: new Date("2026-12-02T10:00:00.000Z"),
+      onProgress: () => {},
+      createSession: async () => finishedSession(findingJson(incidentId, KAN_2)),
+    });
+
+    expect(investigation.report.jira.issueKey).toBe(INTERVIEW_ISSUE_KEY);
+    expect(investigation.report.findings.jiraTitle).toBe(KAN_2.title);
+    expect(investigation.report.findings.jiraContext.description).toContain("AT-22018");
+    expect(investigation.report.findings.jiraContext.description).not.toContain("NS-18421");
+    await expect(
+      investigateIncident({
+        report: sampleIncident(),
+        reportsDir,
+        repoRoot,
+        apiKey: "cursor_test",
+        jiraIssueKey: INTERVIEW_ISSUE_KEY,
+        investigatedAt: new Date("2026-12-02T10:00:00.000Z"),
+        onProgress: () => {},
+        createSession: async () => finishedSession(findingJson(incidentId, KAN_1)),
+      }),
+    ).rejects.toThrow(/expected KAN-2/);
   });
 
   it("writes nothing when the SDK or MCP session cannot finish", async () => {
@@ -288,6 +346,7 @@ describe("read-only investigation with Jira MCP", () => {
       reportsDir,
       repoRoot,
       apiKey: "cursor_test",
+      jiraIssueKey: REHEARSAL_ISSUE_KEY,
       investigatedAt: new Date("2026-11-30T18:00:00.000Z"),
       onProgress: () => {},
     };
@@ -349,6 +408,7 @@ describe("read-only investigation with Jira MCP", () => {
         reportsDir: tmpdir(),
         repoRoot,
         apiKey: "  ",
+        jiraIssueKey: REHEARSAL_ISSUE_KEY,
         investigatedAt: new Date(),
         onProgress: () => {},
         createSession: async () => {

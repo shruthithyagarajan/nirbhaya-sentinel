@@ -61,6 +61,21 @@ export interface IncidentReport extends IncidentConclusion {
   readonly repoStateFiles: readonly string[];
 }
 
+/** Hash of the incident conclusion only. Detection time and incident id are excluded. */
+export function hashIncidentConclusion(conclusion: IncidentConclusion): string {
+  return sha256(
+    canonicalJson({
+      severity: conclusion.severity,
+      summary: conclusion.summary,
+      affectedBrands: conclusion.affectedBrands,
+      affectedOrders: conclusion.affectedOrders,
+      observedInventoryChanges: conclusion.observedInventoryChanges,
+      expected: conclusion.expected,
+      actual: conclusion.actual,
+    }),
+  );
+}
+
 export function buildIncidentReport(input: {
   readonly runs: readonly RedeliveryRun[];
   readonly violations: readonly ReservationViolation[];
@@ -68,7 +83,7 @@ export function buildIncidentReport(input: {
   readonly detectedAt: Date;
 }): IncidentReport {
   const conclusion = buildConclusion(input.runs, input.violations);
-  const conclusionHash = sha256(canonicalJson(conclusion));
+  const conclusionHash = hashIncidentConclusion(conclusion);
   const repoState = hashRepositoryState(input.repoRoot);
   return {
     // Identifies this occurrence. The conclusion hash stays independent of it.

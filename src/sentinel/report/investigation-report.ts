@@ -2,14 +2,10 @@ import { closeSync, fsyncSync, mkdirSync, openSync, renameSync, rmSync, writeFil
 import path from "node:path";
 import type { InvestigationFinding } from "../agent/finding.js";
 import { INVESTIGATION_MODEL_ID, INVESTIGATION_TOOLS } from "../agent/read-only.js";
-import {
-  INVESTIGATION_JIRA_ISSUE_KEY,
-  JIRA_MCP_SERVER_NAME,
-  JIRA_MCP_TOOL_NAME,
-} from "../jira/mcp-config.js";
+import { JIRA_MCP_SERVER_NAME, JIRA_MCP_TOOL_NAME } from "../jira/mcp-config.js";
 
 export interface InvestigationJiraReference {
-  readonly issueKey: typeof INVESTIGATION_JIRA_ISSUE_KEY;
+  readonly issueKey: string;
   readonly mcpServer: typeof JIRA_MCP_SERVER_NAME;
   readonly tool: typeof JIRA_MCP_TOOL_NAME;
 }

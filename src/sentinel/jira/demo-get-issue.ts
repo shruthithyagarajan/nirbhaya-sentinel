@@ -2,7 +2,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { INVESTIGATION_JIRA_ISSUE_KEY, jiraMcpServerConfig } from "./mcp-config.js";
+import { INTERVIEW_ISSUE_KEY, REHEARSAL_ISSUE_KEY } from "./fixture.js";
+import { jiraMcpServerConfig } from "./mcp-config.js";
 
 const repoRoot = path.resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const config = jiraMcpServerConfig(repoRoot);
@@ -28,11 +29,13 @@ try {
   });
   console.log("open issues");
   console.log(JSON.stringify(queue, null, 2));
-  const result = await client.callTool({
-    name: "get_issue",
-    arguments: { issueKey: INVESTIGATION_JIRA_ISSUE_KEY },
-  });
-  console.log(JSON.stringify(result, null, 2));
+  for (const issueKey of [REHEARSAL_ISSUE_KEY, INTERVIEW_ISSUE_KEY]) {
+    const result = await client.callTool({
+      name: "get_issue",
+      arguments: { issueKey },
+    });
+    console.log(JSON.stringify(result, null, 2));
+  }
 } finally {
   await client.close();
 }
