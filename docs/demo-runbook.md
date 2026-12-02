@@ -49,7 +49,9 @@ Invoke:
 
 > /triage-jira
 
-Say whether the queue came from live Jira or the local fixture. The open queue
+Say whether the queue came from live Jira or the local fixture. Every key in
+that list must be a link to
+`https://shruthisworkspace-12043216.atlassian.net/browse/<KEY>`. The open queue
 should show critical `KAN-2` first when it is still unresolved. Select `KAN-2`
 on Friday, or `KAN-1` during rehearsal. Emphasize that Jira supplies symptoms
 and acceptance criteria, not the root cause.
