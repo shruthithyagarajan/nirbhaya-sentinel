@@ -9,8 +9,8 @@ separate occurrence of the same underlying defect.
 - Open this repository in Grok Build.
 - Open the untouched `demo/interview` worktree created from the frozen
   vulnerable baseline. Never reuse the repaired rehearsal worktree.
-- Confirm the official Atlassian plugin is authenticated and the live Jira
-  query for label `nirbhaya-demo` works.
+- Confirm the official Atlassian plugin is authenticated and `/triage-jira`
+  reports `Live Atlassian Jira` and returns the open KAN project queue.
 - Approve the project-level `nirbhaya-jira` MCP server before screen sharing;
   this is the deterministic fallback, not the source presented as live Jira.
 - Set `CURSOR_API_KEY` in `.env`; never show the file or key.
