@@ -8,6 +8,7 @@ import {
 export type PaymentConfirmedResult =
   | { readonly status: "applied"; readonly reservationId: string }
   | { readonly status: "already_delivered"; readonly reservationId: string }
+  | { readonly status: "already_applied"; readonly reservationId: string }
   | { readonly status: "rejected"; readonly reason: "conflicting_payment" };
 
 /**
@@ -32,6 +33,20 @@ export function processPaymentConfirmed(
       throw new Error(`delivery ${event.deliveryId} was recorded without a reservation`);
     }
     return { status: "already_delivered", reservationId: existing.id };
+  }
+
+  const orderEventKey = `${event.orderId}:${event.eventId}`;
+  if (store.processedOrderEvents.has(orderEventKey)) {
+    const existing = store.reservations.find(
+      (reservation) =>
+        reservation.orderId === event.orderId && reservation.eventId === event.eventId,
+    );
+    if (existing === undefined) {
+      throw new Error(
+        `event ${event.eventId} for order ${event.orderId} was recorded without a reservation`,
+      );
+    }
+    return { status: "already_applied", reservationId: existing.id };
   }
 
   if (order.paymentId !== null && order.paymentId !== event.paymentId) {
@@ -75,6 +90,7 @@ export function processPaymentConfirmed(
   order.reservedUnits += orderedUnits(order);
   order.status = "paid";
   order.paymentId = event.paymentId;
+  store.processedOrderEvents.add(orderEventKey);
   store.processedDeliveryIds.add(event.deliveryId);
 
   const reservationId = reservationIds[0];
