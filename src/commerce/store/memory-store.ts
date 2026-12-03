@@ -6,6 +6,8 @@ export interface MemoryStore {
   readonly reservations: Reservation[];
   /** Transport attempts already applied. Keyed by deliveryId. */
   readonly processedDeliveryIds: Set<string>;
+  /** Business events already applied per order. Keys are `${orderId}:${eventId}`. */
+  readonly processedOrderEvents: Set<string>;
 }
 
 export function createMemoryStore(): MemoryStore {
@@ -14,6 +16,7 @@ export function createMemoryStore(): MemoryStore {
     inventory: new Map(),
     reservations: [],
     processedDeliveryIds: new Set(),
+    processedOrderEvents: new Set(),
   };
 }
 
