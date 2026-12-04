@@ -1,5 +1,6 @@
 import type { Order, PaymentConfirmed } from "../domain/types.js";
 import {
+  appliedEventKey,
   requireInventory,
   requireOrder,
   type MemoryStore,
@@ -36,6 +37,18 @@ export function processPaymentConfirmed(
 
   if (order.paymentId !== null && order.paymentId !== event.paymentId) {
     return { status: "rejected", reason: "conflicting_payment" };
+  }
+
+  const eventKey = appliedEventKey(event.orderId, event.eventId);
+  if (store.processedEventIds.has(eventKey)) {
+    const existing = store.reservations.find(
+      (reservation) =>
+        reservation.orderId === event.orderId && reservation.eventId === event.eventId,
+    );
+    if (existing === undefined) {
+      throw new Error(`event ${event.eventId} was recorded without a reservation`);
+    }
+    return { status: "already_delivered", reservationId: existing.id };
   }
 
   if (event.currency !== order.currency) {
@@ -76,6 +89,7 @@ export function processPaymentConfirmed(
   order.status = "paid";
   order.paymentId = event.paymentId;
   store.processedDeliveryIds.add(event.deliveryId);
+  store.processedEventIds.add(eventKey);
 
   const reservationId = reservationIds[0];
   if (reservationId === undefined) {
