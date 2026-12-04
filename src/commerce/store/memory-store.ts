@@ -6,6 +6,13 @@ export interface MemoryStore {
   readonly reservations: Reservation[];
   /** Transport attempts already applied. Keyed by deliveryId. */
   readonly processedDeliveryIds: Set<string>;
+  /** Business events already applied. Values are orderId + eventId. */
+  readonly processedEventIds: Set<string>;
+}
+
+/** Matches the order-and-event pair used to detect duplicate reservations. */
+export function appliedEventKey(orderId: string, eventId: string): string {
+  return `${orderId}\0${eventId}`;
 }
 
 export function createMemoryStore(): MemoryStore {
@@ -14,6 +21,7 @@ export function createMemoryStore(): MemoryStore {
     inventory: new Map(),
     reservations: [],
     processedDeliveryIds: new Set(),
+    processedEventIds: new Set(),
   };
 }
 
